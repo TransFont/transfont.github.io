@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TransFont: Learning Transparent Typography from a Single Example with Controllable Boundary Stylization</title>
+<meta name="description" content="TransFont learns transparent artistic typography from a single material example, with controllable boundary stylization.">
+<style>
+  :root{
+    --bg:#ffffff; --bg-soft:#f6f7f9; --card:#ffffff; --ink:#111418; --muted:#5c6470;
+    --line:#e6e8ec; --accent:#2f6df6; --accent-soft:#eaf0ff; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  html[data-theme="dark"]{
+    --bg:#0e1116; --bg-soft:#141922; --card:#161b24; --ink:#e9edf3; --muted:#9aa4b2;
+    --line:#242b36; --accent:#7aa2ff; --accent-soft:#1b2536; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;gap:18px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .logo{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,#2f6df6,#8b5cf6);font-size:13px;font-weight:800
+  }
+  .nav ul{display:flex;gap:18px;list-style:none;margin:0 0 0 auto;padding:0;font-size:14.5px}
+  .nav ul a{color:var(--muted);font-weight:500}
+  .nav ul a:hover{color:var(--ink);text-decoration:none}
+  .iconbtn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;
+    border-radius:9px;cursor:pointer;font-size:15px;display:grid;place-items:center
+  }
+  .iconbtn:hover{border-color:var(--accent)}
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 24px;text-align:center}
+  .venue{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{
+    font-size:clamp(30px,4.4vw,46px);line-height:1.16;margin:14px auto 6px;max-width:900px;
+    letter-spacing:-.7px;font-weight:800
+  }
+  h1 .accent{background:linear-gradient(120deg,#2f6df6,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:clamp(16px,2vw,20px);color:var(--muted);margin:0 auto;max-width:760px}
+  .authors{margin:26px 0 6px;font-size:16px}
+  .authors span{color:var(--muted);font-size:13px}
+  .affil{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 26px}
+  .chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+  .buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14.5px;
+    box-shadow:var(--shadow)
+  }
+  .btn:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px)}
+  .btn.primary{background:var(--accent);border-color:transparent;color:#fff}
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 8px}
+  .stat{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:center}
+  .stat b{display:block;font-size:26px;letter-spacing:-.5px}
+  .stat small{color:var(--muted);font-size:12.5px}
+  /* ---------- sections ---------- */
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:0}
+  h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;letter-spacing:-.4px;display:flex;align-items:center;gap:12px}
+  h2::before{content:"";width:6px;height:24px;border-radius:3px;background:linear-gradient(180deg,#2f6df6,#8b5cf6)}
+  .lead{color:var(--muted);margin:0 0 26px;max-width:860px}
+  p{color:var(--ink)}
+  .abstract{font-size:17px;line-height:1.8;color:#2a3140}
+  html[data-theme="dark"] .abstract{color:#cfd6e2}
+  figure{margin:26px 0 8px}
+  figure img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;display:block}
+  figcaption{color:var(--muted);font-size:13.5px;margin-top:10px;text-align:center}
+  /* pillars */
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+  .pillar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+  .pillar h3{margin:0 0 6px;font-size:16px}
+  .pillar .tag{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .pillar ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+  .pillar li{margin:4px 0}
+  /* tabs + gallery */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+  .tab{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+    padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer
+  }
+  .tab.active{background:var(--accent);border-color:transparent;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .grid .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .grid .card img{width:100%;display:block;background:#fff}
+  .grid .card .cap{padding:12px 14px;font-size:13.5px;color:var(--muted)}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.duo img{width:100%;display:block;border-radius:8px;background:#fff}
+.muted{color:var(--muted)}
+.wide{grid-column:1 / -1}
+  .hide{display:none !important}
+  /* citation */
+  .cite{position:relative;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
+  pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
+  .copy{position:absolute;top:12px;right:12px;padding:5px 11px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--muted)}
+  .copy:hover{border-color:var(--accent);color:var(--accent)}
+  footer{padding:34px 0 50px;color:var(--muted);font-size:13.5px;text-align:center;border-top:1px solid var(--line)}
+  @media (max-width:880px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .pillars{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .duo{grid-template-columns:1fr}
+    .nav ul{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><div class="logo">TF</div> TransFont</div>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#comparison">Comparison</a></li>
+      <li><a href="#ablation">Ablation</a></li>
+      <li><a href="#citation">Citation</a></li>
+    </ul>
+    <button class="iconbtn" id="theme" title="Toggle theme">☀</button>
+  </div>
+</header>
+
+<div class="wrap hero" id="overview">
+  <div class="venue">AAAI 2027 · Project Page</div>
+  <h1><span class="accent">TransFont</span>: Learning Transparent Typography from a Single Example with Controllable Boundary Stylization</h1>
+  <p class="sub">One material exemplar in, transparent artistic Chinese typography out — with a single knob that dials how expressive the boundary becomes.</p>
+
+  <div class="authors">
+    Wuyang Luo<sup>1</sup> &nbsp; Yiwei Qu<sup>1</sup> &nbsp; Su Yang<sup>1</sup>
+  </div>
+  <div class="affil"><sup>1</sup> Dalian University of Technology</div>
+
+  <div class="chips">
+    <span class="chip">Single-Exemplar Data Engine</span>
+    <span class="chip">Joint RGB–Alpha Generation</span>
+    <span class="chip">Controllable Boundary Stylization</span>
+    <span class="chip">Transparent Typography</span>
+  </div>
+
+  <div class="buttons">
+    <a class="btn primary" href="#" onclick="return false;">Paper (PDF)</a>
+    <a class="btn" href="#" onclick="return false;">Code (coming soon)</a>
+    <a class="btn" href="#citation">BibTeX</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>1</b><small>material exemplar needed</small></div>
+    <div class="stat"><b>≈1 h</b><small>to learn a new material style</small></div>
+    <div class="stat"><b>1 knob</b><small>boundary stylization strength δ</small></div>
+    <div class="stat"><b>182</b><small>material styles supported</small></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <figure>
+    <img src="assets/teaser.jpg" alt="TransFont teaser: transparent typography generation and controllable boundary stylization">
+    <figcaption><b>Figure 1.</b> From a single material exemplar and a glyph mask, TransFont synthesizes a spatially aligned RGB–alpha glyph; a single parameter controls how far the material may drift beyond the glyph core.</figcaption>
+  </figure>
+</div>
+
+<section id="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <p class="abstract">
+      Existing artistic typography methods are designed for RGB synthesis and overlook transparency, which limits their use in
+      graphic design: without an alpha channel the result cannot be composited onto arbitrary backgrounds, nor can it faithfully
+      represent semi-transparent materials such as bubbles, liquids and flames. The task is hard for three reasons — high-quality
+      RGBA assets are extremely scarce, appearance and transparency must be generated <em>jointly</em> and aligned with arbitrary
+      shapes, and boundary variation has to be expressive yet controllable. We present <b>TransFont</b>, a framework that learns
+      transparent typography from a <b>single</b> example. A single-exemplar data engine expands one RGBA exemplar into diverse
+      pseudo-glyph training pairs; a diffusion backbone then generates the RGB appearance and the alpha map in one spatially
+      aligned output; and a boundary stylization guidance lets the user trade glyph legibility against material expressiveness at
+      inference time, without retraining.
+    </p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="lead">Three pieces, each solving one of the obstacles above.</p>
+    <figure>
+      <img src="assets/overview.jpg" alt="TransFont framework overview">
+      <figcaption><b>Figure 2.</b> (a) Single-exemplar data engine: a stroke library is recombined into pseudo-glyphs.
+      (b) Unified appearance–transparency generation: RGB and alpha share one denoising process.
+      (c) Boundary stylization guidance: a deformation field is followed by a preservation pass.</figcaption>
+    </figure>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="tag">Data</div>
+        <h3>Single-Exemplar Data Engine</h3>
+        <ul>
+          <li>One RGBA exemplar is decomposed into a stroke library.</li>
+          <li>Strokes are recombined into pseudo-glyphs that follow real glyph masks.</li>
+          <li>Turns a single image into a training set — no RGBA corpus required.</li>
+        </ul>
+      </div>
+      <div class="pillar">
+        <div class="tag">Model</div>
+        <h3>Joint RGB–Alpha Generation</h3>
+        <ul>
+          <li>Appearance and opacity are denoised together, so they stay aligned.</li>
+          <li>Partial opacity and soft material falloff are preserved instead of binarized.</li>
+          <li>One shared LoRA per material, reused for any unseen glyph.</li>
+        </ul>
+      </div>
+      <div class="pillar">
+        <div class="tag">Control</div>
+        <h3>Boundary Stylization Guidance</h3>
+        <ul>
+          <li>A deformation field pushes the material beyond the glyph core.</li>
+          <li>A second pass restores stroke legibility.</li>
+          <li>Strength δ is a single inference-time knob — no retraining.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="lead">Held-out glyphs, one shared material exemplar per material, identical sampling for every method.</p>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-f="all">All</button>
+      <button class="tab" data-f="typo">Typography</button>
+      <button class="tab" data-f="gen">Generalization</button>
+      <button class="tab" data-f="mat">Materials</button>
+      <button class="tab" data-f="abl">Ablation</button>
+    </div>
+
+    <div class="grid" id="gallery">
+      <div class="card wide" data-k="typo">
+        <img src="assets/teaser.jpg" alt="Transparent typography generation">
+        <div class="cap"><b>Transparent typography.</b> Bubble film and flame, rendered as RGBA and composited on three backgrounds.</div>
+      </div>
+      <div class="card" data-k="gen">
+        <img src="assets/generalize.jpg" alt="Generalization to unseen shapes and materials">
+        <div class="cap"><b>Generalization.</b> Unseen shapes (letters, logos, line art) and unseen materials.</div>
+      </div>
+      <div class="card wide" data-k="mat">
+        <div class="duo">
+          <img src="assets/materials1.jpg" alt="Material palette, part 1: bubble, glass, flame, ice">
+          <img src="assets/materials2.jpg" alt="Material palette, part 2: smoke, tape, water">
+        </div>
+        <div class="cap"><b>Material palette (all 9 materials).</b> Bubble, glass, flame, ice, smoke, tape and water, four held-out glyphs each — plus ribbons, plastic and more — from one shared backbone with a lightweight style adapter per material.
+        <span class="muted">(Supplementary Figures: material showcases 1 and 2.)</span></div>
+      </div>
+      <div class="card wide" data-k="abl">
+        <img src="assets/de.jpg" alt="Data Engine ablation">
+        <div class="cap"><b>Data engine ablation.</b> Without pseudo-glyph construction the material still appears, but glyph structure collapses.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comparison">
+  <div class="wrap">
+    <h2>Comparison</h2>
+    <p class="lead">Against artistic-typography baselines, commercial models, and a transparent-image baseline adapted to this task.</p>
+    <figure>
+      <img src="assets/sota.jpg" alt="Comparison with existing methods">
+      <figcaption><b>Figure 3.</b> Visual comparison with existing artistic typography methods on five transparent materials.</figcaption>
+    </figure>
+    <div class="grid">
+      <div class="card">
+        <img src="assets/paired_flame.jpg" alt="LayerDiffuse vs TransFont on flame">
+        <div class="cap"><b>Flame: RGB and alpha, shown separately.</b> The adapted transparent baseline produces hard-edged, near-binary alpha; TransFont keeps soft flame falloff and readable strokes.</div>
+      </div>
+      <div class="card">
+        <img src="assets/paired_bubble.jpg" alt="LayerDiffuse vs TransFont on bubble">
+        <div class="cap"><b>Bubble: RGB and alpha.</b> Both keep partial opacity; TransFont follows the glyph silhouette more closely.</div>
+      </div>
+      <div class="card wide">
+        <img src="assets/commercial.jpg" alt="Comparison with commercial models">
+        <div class="cap"><b>Commercial models.</b> Prompt-only commercial systems produce plausible textures but do not follow the target glyph mask.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ablation">
+  <div class="wrap">
+    <h2>Ablation</h2>
+    <p class="lead">Every knob is tested with matched data, budget and evaluation protocol.</p>
+    <figure>
+      <img src="assets/strategycmp.jpg" alt="Separate vs unified generation">
+      <figcaption><b>Generation strategy.</b> Separate-branch and unified (joint RGB–alpha canvas) generation, side by side on the same glyphs.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/bsg.jpg" alt="Boundary stylization strength sweep">
+      <figcaption><b>Boundary stylization strength δ.</b> δ = 0 keeps the glyph tight; larger δ lets the material drift further beyond the core.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/smgan.jpg" alt="Comparison with Shape-Matching GAN">
+      <figcaption><b>Against Shape-Matching GAN</b> on boundary stylization.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="citation">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <p class="lead">BibTeX will be updated once the paper is public.</p>
+    <div class="cite">
+      <button class="copy" id="copy">Copy</button>
+      <pre id="bib">@inproceedings{transfont2027,
+  title     = {TransFont: Learning Transparent Typography from a Single
+               Example with Controllable Boundary Stylization},
+  author    = {Luo, Wuyang and Qu, Yiwei and Yang, Su},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2027 TransFont · Project page. Figures rendered from the paper's Visio sources in Times New Roman.</div>
+</footer>
+
+<script>
+  // theme
+  const root = document.documentElement, btn = document.getElementById('theme');
+  const saved = localStorage.getItem('tf-theme');
+  if (saved) root.dataset.theme = saved;
+  const syncIcon = () => btn.textContent = root.dataset.theme === 'dark' ? '☾' : '☀';
+  syncIcon();
+  btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('tf-theme', root.dataset.theme);
+    syncIcon();
+  });
+
+  // gallery filter
+  const cards = [...document.querySelectorAll('#gallery .card')];
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const f = t.dataset.f;
+    cards.forEach(c => c.classList.toggle('hide', f !== 'all' && c.dataset.k !== f));
+  }));
+
+  // copy bibtex
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    const text = document.getElementById('bib').textContent;
+    try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; }
+    catch { e.target.textContent = 'Ctrl+C'; }
+    setTimeout(() => e.target.textContent = 'Copy', 1600);
+  });
+</script>
+</body>
+</html>
