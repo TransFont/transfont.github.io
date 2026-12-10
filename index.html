@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TransFont: Learning Transparent Typography from a Single Example with Controllable Boundary Stylization</title>
-<meta name="description" content="TransFont learns transparent artistic typography from a single material example, with controllable boundary stylization.">
+<html lang="en" data-theme="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TransFont: Learning Transparent Typography from a Single Example with Controllable Boundary Stylization</title>
+  <meta name="description" content="TransFont generates transparent typography from a single material exemplar with approximately linear control over glyph-mask boundary stylization.">
 <style>
   :root{
     --bg:#ffffff; --bg-soft:#f6f7f9; --card:#ffffff; --ink:#111418; --muted:#5c6470;
@@ -56,8 +55,8 @@
   .authors{margin:26px 0 6px;font-size:16px}
   .authors span{color:var(--muted);font-size:13px}
   .affil{color:var(--muted);font-size:14px;margin-bottom:22px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 26px}
-  .chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+
+
   .buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
   .btn{
     display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;
@@ -66,11 +65,6 @@
   }
   .btn:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px)}
   .btn.primary{background:var(--accent);border-color:transparent;color:#fff}
-  /* ---------- stats ---------- */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 8px}
-  .stat{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:center}
-  .stat b{display:block;font-size:26px;letter-spacing:-.5px}
-  .stat small{color:var(--muted);font-size:12.5px}
   /* ---------- sections ---------- */
   section{padding:56px 0;border-top:1px solid var(--line)}
   section:first-of-type{border-top:0}
@@ -83,29 +77,6 @@
   figure{margin:26px 0 8px}
   figure img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;display:block}
   figcaption{color:var(--muted);font-size:13.5px;margin-top:10px;text-align:center}
-  /* pillars */
-  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
-  .pillar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
-  .pillar h3{margin:0 0 6px;font-size:16px}
-  .pillar .tag{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  .pillar ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
-  .pillar li{margin:4px 0}
-  /* tabs + gallery */
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
-  .tab{
-    border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
-    padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer
-  }
-  .tab.active{background:var(--accent);border-color:transparent;color:#fff}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-  .grid .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
-  .grid .card img{width:100%;display:block;background:#fff}
-  .grid .card .cap{padding:12px 14px;font-size:13.5px;color:var(--muted)}
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
-.duo img{width:100%;display:block;border-radius:8px;background:#fff}
-.muted{color:var(--muted)}
-.wide{grid-column:1 / -1}
-  .hide{display:none !important}
   /* citation */
   .cite{position:relative;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
   pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
@@ -113,35 +84,232 @@
   .copy:hover{border-color:var(--accent);color:var(--accent)}
   footer{padding:34px 0 50px;color:var(--muted);font-size:13.5px;text-align:center;border-top:1px solid var(--line)}
   @media (max-width:880px){
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .pillars{grid-template-columns:1fr}
-    .grid{grid-template-columns:1fr}
-    .duo{grid-template-columns:1fr}
+
+
+
+
     .nav ul{display:none}
   }
+
+  html{scroll-padding-top:80px}
+  .material-picker{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+  .material-picker button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer}
+  .material-picker button[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+  .material-picker button:hover{border-color:var(--accent)}
+  .material-viewport{--card-gap:16px;position:relative;overflow:hidden;height:clamp(300px,48vw,500px);
+    min-width:0;isolation:isolate}
+  .material-card{position:absolute;inset:0 auto 10px 0;width:calc((100% - 2 * var(--card-gap)) / 3);
+    margin:0;border:1px solid var(--line);background:var(--card);padding:12px;border-radius:14px;
+    display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
+  .material-card img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;background:#fff;border-radius:8px}
+  .material-card h3{margin:0;text-align:center;font-size:16px}
+  @media(max-width:680px){
+    .material-viewport{height:clamp(330px,110vw,540px)}
+    .material-card{width:100%}
+  }
+  .material-carousel{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
+    align-items:center;gap:12px;margin-top:16px}
+  .material-count{text-align:center;color:var(--muted);font-size:13px;margin-bottom:24px}
+  @media(max-width:480px){
+    .material-carousel{grid-template-columns:34px minmax(0,1fr) 34px;gap:6px}
+  }
+  details{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+  summary{cursor:pointer;font-weight:600}
+  @media(max-width:480px){.wrap{padding:0 15px}.hero{padding-top:38px}}
+
+  .material-viewport{height:clamp(490px,53vw,700px)}
+  .material-card{padding:10px;display:block}
+  .material-card-inner{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .material-card h3{display:flex;justify-content:center;gap:8px;align-items:center}
+  .material-card h3 img{width:36px;height:32px;border:1px solid var(--line);border-radius:5px;object-fit:contain;background:#fff}
+  .material-samples{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;min-height:0}
+  .material-samples img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+  .material-samples[data-mode="RGBA"],.bsg-transparent{
+    background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 0 0 / 18px 18px
+  }
+  .material-samples[data-mode="Mask"],.material-samples[data-mode="Alpha"],.material-samples[data-mode="RGB"]{background:#050608}
+  .material-samples{border-radius:9px;overflow:hidden}
+
+  .material-toolbar{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+  .material-toolbar button{font:inherit;font-size:14px;padding:5px 10px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+  .material-toolbar button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .bsg-demo{margin:18px 0 36px}
+  .bsg-control{
+    --fader-slot:#cbd3df;--fader-panel:#f2f5f9;--fader-shadow:rgba(34,48,71,.33);
+    --fader-thumb-top:#fbfdff;--fader-thumb-bottom:#b7c2d1;--fader-edge:#9aa8bc;
+    margin:0 auto 22px;max-width:630px;display:grid;gap:7px;padding:14px 16px 12px;
+    border:1px solid var(--line);border-radius:12px;background:var(--fader-panel)
+  }
+  html[data-theme="dark"] .bsg-control{
+    --fader-slot:#090f19;--fader-panel:#141c28;--fader-shadow:rgba(0,0,0,.73);
+    --fader-thumb-top:#53637a;--fader-thumb-bottom:#29374a;--fader-edge:#62758f
+  }
+  .bsg-control label{font-weight:600;display:flex;justify-content:space-between;gap:12px}
+  .bsg-control output{font-variant-numeric:tabular-nums;color:var(--accent)}
+  .bsg-control input{
+    --fader-fill:0%;--fader-track:linear-gradient(to right,color-mix(in srgb,var(--accent) 60%,var(--fader-slot)) var(--fader-fill),var(--fader-slot) var(--fader-fill));
+    --fader-grip:linear-gradient(transparent 0 36%,rgba(0,0,0,.23) 36% 40%,transparent 40% 48%,var(--accent) 48% 52%,transparent 52% 60%,rgba(0,0,0,.23) 60% 64%,transparent 64%),
+      linear-gradient(var(--fader-thumb-top),var(--fader-thumb-bottom));
+    appearance:none;-webkit-appearance:none;width:100%;height:39px;margin:0;border:0;
+    background:transparent;cursor:ew-resize;border-radius:6px
+  }
+  .bsg-control input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .bsg-control input::-webkit-slider-runnable-track{
+    height:9px;border-radius:6px;background:var(--fader-track);box-shadow:inset 0 2px 4px var(--fader-shadow),0 1px 0 rgba(255,255,255,.16)
+  }
+  .bsg-control input::-moz-range-track{
+    height:9px;border-radius:6px;background:var(--fader-track);box-shadow:inset 0 2px 4px var(--fader-shadow),0 1px 0 rgba(255,255,255,.16)
+  }
+  .bsg-control input::-webkit-slider-thumb{
+    appearance:none;-webkit-appearance:none;box-sizing:border-box;width:28px;height:35px;margin-top:-13px;
+    border-radius:5px;border:1px solid var(--fader-edge);background:var(--fader-grip);
+    box-shadow:0 3px 7px var(--fader-shadow),inset 0 1px rgba(255,255,255,.32)
+  }
+  .bsg-control input::-moz-range-thumb{
+    box-sizing:border-box;width:28px;height:35px;border-radius:5px;border:1px solid var(--fader-edge);background:var(--fader-grip);
+    box-shadow:0 3px 7px var(--fader-shadow),inset 0 1px rgba(255,255,255,.32)
+  }
+  .bsg-ticks{display:flex;justify-content:space-between;padding-inline:14px;color:var(--muted);
+    font-size:12px;font-variant-numeric:tabular-nums}
+  .bsg-ticks span{display:grid;justify-content:center;width:0;position:relative;padding-top:6px;white-space:nowrap}
+  .bsg-ticks span::before{content:"";position:absolute;left:0;top:0;width:1px;height:4px;background:currentColor}
+  .bsg-ticks span[data-active="true"]{color:var(--accent);font-weight:700}
+  .bsg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .bsg-card{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);min-width:0}
+  .bsg-reference{display:flex;align-items:center;gap:5px;margin:0 0 7px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+  .bsg-reference img{width:26px;height:26px;object-fit:contain;border-radius:4px}
+  .bsg-reference img:not(.bsg-transparent){background:#000}
+  .bsg-stage{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px}
+  .bsg-frame{position:absolute;inset:0}
+  .bsg-frame .bsg-rgba{display:block;width:100%;height:100%;object-fit:contain}
+  .bsg-frame .bsg-mask{position:absolute;bottom:5px;right:5px;width:29%;height:29%;
+    background:#000;border-radius:4px;border:1px solid #777;object-fit:contain}
+  @media(max-width:680px){
+    .material-viewport{height:clamp(490px,130vw,610px)}
+    .bsg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+
+  .material-carousel{display:block;margin-top:14px;container:material-strip / inline-size}
+  .material-viewport{--card-gap:12px;--columns:5;height:clamp(340px,39vw,480px);cursor:grab;
+    touch-action:pan-y;user-select:none;overscroll-behavior-x:contain}
+  .material-viewport[data-dragging="true"]{cursor:grabbing}
+  .material-card{width:calc((100% - (var(--columns) - 1) * var(--card-gap)) / var(--columns));pointer-events:none}
+  .material-card .material-samples img{background:transparent;border:0;border-radius:0}
+  .material-card{
+    --rgba-preview-background:repeating-conic-gradient(var(--bg-soft) 0% 25%,var(--card) 0% 50%) 0 0 / 16px 16px
+  }
+  .material-card[data-material="tape"],.material-card[data-material="ice"]{
+    --rgba-preview-background:#181d24
+  }
+  .material-card h3 img,.material-card .material-samples[data-mode="RGBA"]{
+    background:var(--rgba-preview-background)
+  }
+  .bsg-transparent{background:repeating-conic-gradient(var(--bg-soft) 0% 25%,var(--card) 0% 50%) 0 0 / 18px 18px}
+  @container material-strip (max-width:960px){.material-viewport{--columns:4;height:450px}}
+  @container material-strip (max-width:760px){.material-viewport{--columns:3;height:440px}}
+  @container material-strip (max-width:530px){.material-viewport{--columns:2;height:410px}}
+  @container material-strip (max-width:310px){.material-viewport{--columns:1;height:400px}}
+  .material-viewport:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .material-sample{position:relative;min-height:0}
+  .material-card .material-sample img{position:absolute;inset:0}
+
+
+  .material-card[data-kind="non-glyph"] .material-samples{grid-template-rows:repeat(3,minmax(0,1fr))}
+  .material-card[data-kind="non-glyph"] .material-sample{
+    border-radius:4px;overflow:hidden;outline:1px solid var(--line)
+  }
+.hero-scene{position:relative;isolation:isolate;overflow:hidden;background:#081526;color:#f0f5ff}
+  .hero-scene .hero{position:relative;z-index:1;padding-top:clamp(58px,8vw,118px);padding-bottom:clamp(48px,7vw,100px)}
+  .hero-scene .sub,.hero-scene .affil{color:#c6d4e9}
+  .hero-scene .venue{color:#a1c2ff}
+  .hero-scene h1 .accent{background-image:linear-gradient(120deg,#9cc8ff,#b6a9ff)}
+  .hero-scene .btn{background:#13243c;color:#eff5ff;border-color:#385072}
+  .hero-scene .btn.primary{background:#a5c6ff;color:#0d2244;border-color:transparent}
+  .hero-backdrop{position:absolute;z-index:0;isolation:isolate;inset:0;overflow:hidden;pointer-events:none}
+  .hero-glyph{
+    position:absolute;width:clamp(125px,var(--size),310px);max-width:42vw;
+    height:auto;aspect-ratio:1;object-fit:contain;opacity:var(--opacity,.8);
+    filter:drop-shadow(0 13px 22px rgba(0,0,0,.4)) blur(var(--blur,0px));
+    animation:glyph-drift var(--duration) ease-in-out var(--delay) infinite alternate;
+  }
+  .hero-glyph:nth-child(1){left:1%;top:3%;--size:18vw;--tilt:-12deg;--sway:13px;--lift:-15px;--duration:13s;--delay:-4s}
+  .hero-glyph:nth-child(2){left:6%;top:36%;--size:17vw;--tilt:9deg;--sway:-10px;--lift:-18px;--duration:16s;--delay:-10s}
+  .hero-glyph:nth-child(3){left:-3%;bottom:-10%;--size:25vw;--tilt:-14deg;--sway:18px;--lift:-16px;--duration:15s;--delay:-3s}
+  .hero-glyph:nth-child(4){right:2%;top:1%;--size:22vw;--tilt:13deg;--sway:-14px;--lift:-20px;--duration:14s;--delay:-8s}
+  .hero-glyph:nth-child(5){right:-1%;bottom:-4%;--size:23vw;--tilt:12deg;--sway:-16px;--lift:-13px;--duration:15s;--delay:-10s}
+  .hero-glyph:nth-child(6){right:16%;bottom:-8%;--size:14vw;--tilt:-12deg;--sway:16px;--lift:-12px;--duration:18s;--delay:-6s;--opacity:.58;--blur:1.6px}
+  @keyframes glyph-drift{
+    from{transform:translate3d(0,0,0) rotate(var(--tilt))}
+    to{transform:translate3d(var(--sway),var(--lift),0) rotate(calc(var(--tilt) + 5deg))}
+  }
+  .hero-backdrop::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 45%,rgba(5,16,36,.95) 0%,rgba(7,22,44,.78) 34%,rgba(8,29,60,.18) 72%),
+      linear-gradient(180deg,rgba(8,21,38,.22),transparent 40%,var(--bg) 100%)
+  }
+  .hero-teaser-figure{margin:28px 0 16px}
+  @media(max-width:600px){
+    .hero-glyph{max-width:52vw;opacity:.5}
+    .hero-glyph:nth-child(2),.hero-glyph:nth-child(6){display:none}
+    .hero-glyph:nth-child(1){left:-17%}
+    .hero-glyph:nth-child(4){right:-16%}
+    .hero-glyph:nth-child(3){bottom:8%}
+    .hero-glyph:nth-child(5){bottom:5%}
+    .hero-scene .hero{padding-top:52px;padding-bottom:46px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .hero-glyph{animation:none;transform:rotate(var(--tilt))}
+  }
+  .hero-glyph{z-index:1}
+  .hero-backdrop::after{z-index:2}
+  .hero-far{position:absolute;inset:0;z-index:0;pointer-events:none}
+  .hero-far img{position:absolute;width:clamp(56px,9vw,128px);height:auto;aspect-ratio:1;object-fit:contain;
+    opacity:.46;filter:blur(5px);animation:glyph-drift 21s ease-in-out infinite alternate;
+    --tilt:-9deg;--sway:11px;--lift:-14px}
+  .hero-far img:nth-child(1){left:20%;top:7%;animation-delay:-12s}
+  .hero-far img:nth-child(2){left:21%;bottom:22%;animation-delay:-5s;--tilt:16deg;--sway:-8px}
+  .hero-far img:nth-child(3){right:22%;top:9%;animation-delay:-16s;--tilt:12deg}
+  .hero-far img:nth-child(4){right:6%;top:49%;animation-delay:-9s;--tilt:-18deg;--sway:-10px}
+  @media(max-width:600px){.hero-far img:nth-child(1),.hero-far img:nth-child(3){display:none}}
+  @media(prefers-reduced-motion:reduce){.hero-far img{animation:none;transform:rotate(var(--tilt))}}
 </style>
+
 </head>
 <body>
-
 <header>
-  <div class="wrap nav">
-    <div class="brand"><div class="logo">TF</div> TransFont</div>
+  <nav class="wrap nav" aria-label="Page sections">
+    <a class="brand" href="#overview"><span class="logo">TF</span> TransFont</a>
     <ul>
-      <li><a href="#overview">Overview</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
-      <li><a href="#comparison">Comparison</a></li>
-      <li><a href="#ablation">Ablation</a></li>
       <li><a href="#citation">Citation</a></li>
     </ul>
-    <button class="iconbtn" id="theme" title="Toggle theme">☀</button>
-  </div>
+    <button class="iconbtn" id="theme" type="button" aria-label="Toggle theme">☾</button>
+  </nav>
 </header>
-
-<div class="wrap hero" id="overview">
-  <div class="venue">AAAI 2027 · Project Page</div>
+<main>
+<div class="hero-scene" id="overview">
+  <div class="hero-backdrop" aria-hidden="true">
+    <img class="hero-glyph" src="assets/visio/show1-29.webp" alt="">
+    <img class="hero-glyph" src="assets/visio/show1-51.webp" alt="">
+    <img class="hero-glyph" src="assets/visio/show1-46.webp" alt="">
+    <img class="hero-glyph" src="assets/visio/hero-rabbit.webp" alt="">
+    <img class="hero-glyph" src="assets/visio/show2-14.webp" alt="">
+    <img class="hero-glyph" src="assets/visio/teaser-13.webp" alt="">
+    <div class="hero-far">
+      <img src="assets/visio/show1-57.webp" alt="">
+      <img src="assets/visio/show1-61.webp" alt="">
+      <img src="assets/visio/show2-31.webp" alt="">
+      <img src="assets/visio/show2-39.webp" alt="">
+    </div>
+  </div>
+  <div class="wrap hero">
+  <div class="venue">AAAI 2027</div>
   <h1><span class="accent">TransFont</span>: Learning Transparent Typography from a Single Example with Controllable Boundary Stylization</h1>
-  <p class="sub">One material exemplar in, transparent artistic Chinese typography out — with a single knob that dials how expressive the boundary becomes.</p>
+  <p class="sub">Transparent typography from a single material exemplar, with approximately linear control over glyph-mask boundary stylization.</p>
 
   <div class="authors">
     Wuyang Luo<sup>1,2,*</sup> &nbsp; Yiwei Qu<sup>1</sup> &nbsp; Su Yang<sup>3</sup>
@@ -153,179 +321,106 @@
     <div><sup>*</sup> Corresponding author</div>
   </div>
 
-  <div class="chips">
-    <span class="chip">Single-Exemplar Data Engine</span>
-    <span class="chip">Joint RGB–Alpha Generation</span>
-    <span class="chip">Controllable Boundary Stylization</span>
-    <span class="chip">Transparent Typography</span>
-  </div>
-
   <div class="buttons">
-    <a class="btn primary" href="#" onclick="return false;">Paper (PDF)</a>
+    <a class="btn primary" href="paper/29251_TransFont_Learning_Trans.pdf">Paper</a>
     <a class="btn" href="https://github.com/xsfrsg/Transfont">Code</a>
     <a class="btn" href="#citation">BibTeX</a>
   </div>
-
-  <div class="stats">
-    <div class="stat"><b>1</b><small>material exemplar needed</small></div>
-    <div class="stat"><b>≈1 h</b><small>to learn a new material style</small></div>
-    <div class="stat"><b>1 knob</b><small>boundary stylization strength δ</small></div>
-    <div class="stat"><b>182</b><small>material styles supported</small></div>
   </div>
 </div>
 
 <div class="wrap">
-  <figure>
-    <img src="assets/teaser.jpg" alt="TransFont teaser: transparent typography generation and controllable boundary stylization">
-    <figcaption><b>Figure 1.</b> From a single material exemplar and a glyph mask, TransFont synthesizes a spatially aligned RGB–alpha glyph; a single parameter controls how far the material may drift beyond the glyph core.</figcaption>
+  <figure class="hero-teaser-figure">
+    <img src="assets/teaser.jpg" alt="Transparent glyphs composited on backgrounds and a flame boundary stylization sweep">
+    <figcaption>TransFont generates artistic typography from a transparent material exemplar and enables control over boundary stylization strength.</figcaption>
   </figure>
 </div>
-
-<section id="abstract">
-  <div class="wrap">
-    <h2>Abstract</h2>
-    <p class="abstract">
-      Existing artistic typography methods are designed for RGB synthesis and overlook transparency, which limits their use in
-      graphic design: without an alpha channel the result cannot be composited onto arbitrary backgrounds, nor can it faithfully
-      represent semi-transparent materials such as bubbles, liquids and flames. The task is hard for three reasons — high-quality
-      RGBA assets are extremely scarce, appearance and transparency must be generated <em>jointly</em> and aligned with arbitrary
-      shapes, and boundary variation has to be expressive yet controllable. We present <b>TransFont</b>, a framework that learns
-      transparent typography from a <b>single</b> example. A single-exemplar data engine expands one RGBA exemplar into diverse
-      pseudo-glyph training pairs; a diffusion backbone then generates the RGB appearance and the alpha map in one spatially
-      aligned output; and a boundary stylization guidance lets the user trade glyph legibility against material expressiveness at
-      inference time, without retraining.
-    </p>
-  </div>
-</section>
 
 <section id="method">
   <div class="wrap">
     <h2>Method</h2>
-    <p class="lead">Three pieces, each solving one of the obstacles above.</p>
+    <p>A single RGBA exemplar is transformed into diverse pseudo-glyph training samples. TransFont generates RGB appearance and alpha transparency jointly. Boundary Stylization Guidance blends shape-preserving and style-deforming predictions during inference, with strength <i>δ</i> scaling their difference.</p>
     <figure>
-      <img src="assets/overview.jpg" alt="TransFont framework overview">
-      <figcaption><b>Figure 2.</b> (a) Single-exemplar data engine: a stroke library is recombined into pseudo-glyphs.
-      (b) Unified appearance–transparency generation: RGB and alpha share one denoising process.
-      (c) Boundary stylization guidance: a deformation field is followed by a preservation pass.</figcaption>
+      <img src="assets/overview.jpg" alt="The three components of TransFont" loading="lazy">
+      <figcaption>Overview of TransFont. (a) Single-Exemplar Data Engine constructs diverse RGBA training samples from one exemplar. (b) Unified Appearance-Transparency Generation jointly synthesizes RGB and alpha. (c) Controllable Boundary Deformation adjusts the glyph-mask boundary.</figcaption>
     </figure>
-    <div class="pillars">
-      <div class="pillar">
-        <div class="tag">Data</div>
-        <h3>Single-Exemplar Data Engine</h3>
-        <ul>
-          <li>One RGBA exemplar is decomposed into a stroke library.</li>
-          <li>Strokes are recombined into pseudo-glyphs that follow real glyph masks.</li>
-          <li>Turns a single image into a training set — no RGBA corpus required.</li>
-        </ul>
-      </div>
-      <div class="pillar">
-        <div class="tag">Model</div>
-        <h3>Joint RGB–Alpha Generation</h3>
-        <ul>
-          <li>Appearance and opacity are denoised together, so they stay aligned.</li>
-          <li>Partial opacity and soft material falloff are preserved instead of binarized.</li>
-          <li>One shared LoRA per material, reused for any unseen glyph.</li>
-        </ul>
-      </div>
-      <div class="pillar">
-        <div class="tag">Control</div>
-        <h3>Boundary Stylization Guidance</h3>
-        <ul>
-          <li>A deformation field pushes the material beyond the glyph core.</li>
-          <li>A second pass restores stroke legibility.</li>
-          <li>Strength δ is a single inference-time knob — no retraining.</li>
-        </ul>
-      </div>
-    </div>
   </div>
 </section>
 
 <section id="results">
   <div class="wrap">
-    <h2>Results</h2>
-    <p class="lead">Held-out glyphs, one shared material exemplar per material, identical sampling for every method.</p>
+    <h2>Materials</h2>
+    <p class="lead" id="material-source">Additional qualitative results of transparent glyph generation. Drag to browse the materials.</p>
+    <div class="material-carousel" aria-label="Browse materials">
+      <div class="material-viewport" id="material-viewport" role="region" aria-label="Material result cards" tabindex="0"></div>
+    </div>
+    <div class="material-picker" id="materials" role="group" aria-label="Choose a material">
+      <button type="button" aria-pressed="true">Bubble</button>
+      <button type="button" aria-pressed="false">Glass</button>
+      <button type="button" aria-pressed="false">Flame</button>
+      <button type="button" aria-pressed="false">Ice</button>
+      <button type="button" aria-pressed="false">Smoke</button>
+      <button type="button" aria-pressed="false">Tape</button>
+      <button type="button" aria-pressed="false">Water</button>
+      <button type="button" aria-pressed="false">Flame shapes</button>
+      <button type="button" aria-pressed="false">Ice shapes</button>
+      <button type="button" aria-pressed="false">Ribbon shapes</button>
 
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-f="all">All</button>
-      <button class="tab" data-f="typo">Typography</button>
-      <button class="tab" data-f="gen">Generalization</button>
-      <button class="tab" data-f="mat">Materials</button>
-      <button class="tab" data-f="abl">Ablation</button>
+
+
+    </div>
+    <div class="material-toolbar" role="group" aria-label="Image view and playback">
+      <button type="button" data-material-view="0" aria-pressed="false">Mask</button>
+      <button type="button" data-material-view="1" aria-pressed="true">RGBA</button>
+      <button type="button" data-material-view="2" aria-pressed="false">RGB</button>
+      <button type="button" data-material-view="3" aria-pressed="false">Alpha</button>
+      <button type="button" id="material-play" aria-pressed="false">Pause</button>
+    </div>
+    <h2>Boundary Control</h2>
+    <p class="lead">Move the slider to compare the same eight inputs at five recorded boundary stylization strengths. Each output shows the RGBA result and its stylized mask.</p>
+    <div class="bsg-demo">
+      <div class="bsg-control">
+        <label for="bsg-strength">Boundary strength <output id="bsg-value" for="bsg-strength">δ = 0</output></label>
+        <input id="bsg-strength" type="range" min="0" max="4" step="1" value="0" aria-valuetext="0">
+        <div class="bsg-ticks" aria-hidden="true"><span>0</span><span>0.5</span><span>0.7</span><span>1.0</span><span>2.0</span></div>
+      </div>
+      <div class="bsg-grid" id="bsg-grid" aria-label="Boundary stylization examples" data-strength="0"></div>
     </div>
 
-    <div class="grid" id="gallery">
-      <div class="card wide" data-k="typo">
-        <img src="assets/teaser.jpg" alt="Transparent typography generation">
-        <div class="cap"><b>Transparent typography.</b> Bubble film and flame, rendered as RGBA and composited on three backgrounds.</div>
-      </div>
-      <div class="card" data-k="gen">
-        <img src="assets/generalize.jpg" alt="Generalization to unseen shapes and materials">
-        <div class="cap"><b>Generalization.</b> Unseen shapes (letters, logos, line art) and unseen materials.</div>
-      </div>
-      <div class="card wide" data-k="mat">
-        <div class="duo">
-          <img src="assets/materials1.jpg" alt="Material palette, part 1: bubble, glass, flame, ice">
-          <img src="assets/materials2.jpg" alt="Material palette, part 2: smoke, tape, water">
-        </div>
-        <div class="cap"><b>Material palette (all 9 materials).</b> Bubble, glass, flame, ice, smoke, tape and water, four held-out glyphs each — plus ribbons, plastic and more — from one shared backbone with a lightweight style adapter per material.
-        <span class="muted">(Supplementary Figures: material showcases 1 and 2.)</span></div>
-      </div>
-      <div class="card wide" data-k="abl">
-        <img src="assets/de.jpg" alt="Data Engine ablation">
-        <div class="cap"><b>Data engine ablation.</b> Without pseudo-glyph construction the material still appears, but glyph structure collapses.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="comparison">
-  <div class="wrap">
-    <h2>Comparison</h2>
-    <p class="lead">Against artistic-typography baselines, commercial models, and a transparent-image baseline adapted to this task.</p>
+    <h2>Generalization</h2>
     <figure>
-      <img src="assets/sota.jpg" alt="Comparison with existing methods">
-      <figcaption><b>Figure 3.</b> Visual comparison with existing artistic typography methods on five transparent materials.</figcaption>
+      <img src="assets/generalize.jpg" alt="Structural and material generalization examples" loading="lazy">
+      <figcaption>Generalization to complex shapes and unseen exemplars within the same material family.</figcaption>
     </figure>
-    <div class="grid">
-      <div class="card">
-        <img src="assets/paired_flame.jpg" alt="LayerDiffuse vs TransFont on flame">
-        <div class="cap"><b>Flame: RGB and alpha, shown separately.</b> The adapted transparent baseline produces hard-edged, near-binary alpha; TransFont keeps soft flame falloff and readable strokes.</div>
-      </div>
-      <div class="card">
-        <img src="assets/paired_bubble.jpg" alt="LayerDiffuse vs TransFont on bubble">
-        <div class="cap"><b>Bubble: RGB and alpha.</b> Both keep partial opacity; TransFont follows the glyph silhouette more closely.</div>
-      </div>
-      <div class="card wide">
-        <img src="assets/commercial.jpg" alt="Comparison with commercial models">
-        <div class="cap"><b>Commercial models.</b> Prompt-only commercial systems produce plausible textures but do not follow the target glyph mask.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="ablation">
-  <div class="wrap">
-    <h2>Ablation</h2>
-    <p class="lead">Every knob is tested with matched data, budget and evaluation protocol.</p>
-    <figure>
-      <img src="assets/strategycmp.jpg" alt="Separate vs unified generation">
-      <figcaption><b>Generation strategy.</b> Separate-branch and unified (joint RGB–alpha canvas) generation, side by side on the same glyphs.</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/bsg.jpg" alt="Boundary stylization strength sweep">
-      <figcaption><b>Boundary stylization strength δ.</b> δ = 0 keeps the glyph tight; larger δ lets the material drift further beyond the core.</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/smgan.jpg" alt="Comparison with Shape-Matching GAN">
-      <figcaption><b>Against Shape-Matching GAN</b> on boundary stylization.</figcaption>
-    </figure>
+    <details>
+      <summary>More results</summary>
+      <figure>
+        <img src="assets/sota.jpg" alt="Visual comparison with existing artistic typography methods" loading="lazy">
+        <figcaption>Visual comparison with existing methods.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/commercial.jpg" alt="Comparison with commercial models" loading="lazy">
+        <figcaption>Comparison with commercial models.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/de.jpg" alt="Data Engine ablation examples" loading="lazy">
+        <figcaption>Ablation study of the Data Engine.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/strategycmp.jpg" alt="Separate and unified generation results" loading="lazy">
+        <figcaption>Qualitative comparison of different strategies.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/smgan.jpg" alt="Shape-Matching GAN and TransFont boundary stylization results" loading="lazy">
+        <figcaption>Comparison with Shape-Matching GAN on boundary stylization.</figcaption>
+      </figure>
+    </details>
   </div>
 </section>
 
 <section id="citation">
   <div class="wrap">
     <h2>Citation</h2>
-    <p class="lead">BibTeX will be updated once the paper is public.</p>
     <div class="cite">
       <button class="copy" id="copy">Copy</button>
       <pre id="bib">@inproceedings{transfont2027,
@@ -338,40 +433,363 @@
     </div>
   </div>
 </section>
-
-<footer>
-  <div class="wrap">© 2027 TransFont · Project page. Figures rendered from the paper's Visio sources in Times New Roman.</div>
-</footer>
-
+</main>
+<footer><div class="wrap">TransFont · AAAI 2027</div></footer>
 <script>
-  // theme
-  const root = document.documentElement, btn = document.getElementById('theme');
-  const saved = localStorage.getItem('tf-theme');
-  if (saved) root.dataset.theme = saved;
-  const syncIcon = () => btn.textContent = root.dataset.theme === 'dark' ? '☾' : '☀';
-  syncIcon();
-  btn.addEventListener('click', () => {
+  const root = document.documentElement;
+  const theme = document.getElementById('theme');
+  function syncTheme() {
+    theme.textContent = root.dataset.theme === 'dark' ? '☾' : '☀';
+  }
+  syncTheme();
+  theme.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('tf-theme', root.dataset.theme);
-    syncIcon();
+    syncTheme();
   });
 
-  // gallery filter
-  const cards = [...document.querySelectorAll('#gallery .card')];
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    const f = t.dataset.f;
-    cards.forEach(c => c.classList.toggle('hide', f !== 'all' && c.dataset.k !== f));
-  }));
+  const choices = Array.from(document.querySelectorAll('#materials button'));
+  const viewport = document.getElementById('material-viewport');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion:reduce)');
+  // The carousel owns its children, including when opening a browser-saved copy.
+  viewport.replaceChildren();
+  const cards = new Map();
 
-  // copy bibtex
-  document.getElementById('copy').addEventListener('click', async (e) => {
-    const text = document.getElementById('bib').textContent;
-    try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; }
-    catch { e.target.textContent = 'Ctrl+C'; }
-    setTimeout(() => e.target.textContent = 'Copy', 1600);
+
+  const visio = {"strengths":["0","0.5","0.7","1.0","2.0"],"bsg":[{"name":"龍","clean":"assets/visio/bsg-14.webp","reference":"assets/visio/bsg-58.webp","rgba":["assets/visio/bsg-27.webp","assets/visio/bsg-34.webp","assets/visio/bsg-54.webp","assets/visio/bsg-44.webp","assets/visio/bsg-50.webp"],"mask":["assets/visio/bsg-14.webp","assets/visio/bsg-17.webp","assets/visio/bsg-24.webp","assets/visio/bsg-19.webp","assets/visio/bsg-21.webp"]},{"name":"辛","clean":"assets/visio/bsg-71.webp","reference":"assets/visio/bsg-55.webp","rgba":["assets/visio/bsg-25.webp","assets/visio/bsg-8.webp","assets/visio/bsg-28.webp","assets/visio/bsg-12.webp","assets/visio/bsg-20.webp"],"mask":["assets/visio/bsg-71.webp","assets/visio/bsg-73.webp","assets/visio/bsg-70.webp","assets/visio/bsg-65.webp","assets/visio/bsg-68.webp"]},{"name":"十","clean":"assets/visio/bsg-33.webp","reference":"assets/visio/bsg-51.webp","rgba":["assets/visio/bsg-38.webp","assets/visio/bsg-42.webp","assets/visio/bsg-45.webp","assets/visio/bsg-47.webp","assets/visio/bsg-48.webp"],"mask":["assets/visio/bsg-33.webp","assets/visio/bsg-35.webp","assets/visio/bsg-37.webp","assets/visio/bsg-31.webp","assets/visio/bsg-30.webp"]},{"name":"Star","clean":"assets/visio/bsg-57.webp","reference":"assets/visio/bsg-76.webp","rgba":["assets/visio/bsg-72.webp","assets/visio/bsg-74.webp","assets/visio/bsg-75.webp","assets/visio/bsg-77.webp","assets/visio/bsg-69.webp"],"mask":["assets/visio/bsg-57.webp","assets/visio/bsg-61.webp","assets/visio/bsg-63.webp","assets/visio/bsg-66.webp","assets/visio/bsg-59.webp"]},{"name":"藏","clean":"assets/visio/bsg-62.webp","reference":"assets/visio/bsg-39.webp","rgba":["assets/visio/bsg-15.webp","assets/visio/bsg-23.webp","assets/visio/bsg-26.webp","assets/visio/bsg-29.webp","assets/visio/bsg-32.webp"],"mask":["assets/visio/bsg-62.webp","assets/visio/bsg-64.webp","assets/visio/bsg-67.webp","assets/visio/bsg-56.webp","assets/visio/bsg-60.webp"]},{"name":"Sketch","clean":"assets/visio/bsg-4.webp","reference":"assets/visio/bsg-10.webp","rgba":["assets/visio/bsg-43.webp","assets/visio/bsg-1.webp","assets/visio/bsg-2.webp","assets/visio/bsg-3.webp","assets/visio/bsg-41.webp"],"mask":["assets/visio/bsg-4.webp","assets/visio/bsg-6.webp","assets/visio/bsg-7.webp","assets/visio/bsg-9.webp","assets/visio/bsg-5.webp"]},{"name":"爆","clean":"assets/visio/bsg-78.webp","reference":"assets/visio/bsg-87.webp","rgba":["assets/visio/bsg-83.webp","assets/visio/bsg-84.webp","assets/visio/bsg-85.webp","assets/visio/bsg-86.webp","assets/visio/bsg-82.webp"],"mask":["assets/visio/bsg-78.webp","assets/visio/bsg-79.webp","assets/visio/bsg-80.webp","assets/visio/bsg-81.webp","assets/visio/bsg-88.webp"]},{"name":"Cat","clean":"assets/visio/bsg-11.webp","reference":"assets/visio/bsg-53.webp","rgba":["assets/visio/bsg-40.webp","assets/visio/bsg-36.webp","assets/visio/bsg-46.webp","assets/visio/bsg-49.webp","assets/visio/bsg-52.webp"],"mask":["assets/visio/bsg-11.webp","assets/visio/bsg-13.webp","assets/visio/bsg-16.webp","assets/visio/bsg-18.webp","assets/visio/bsg-22.webp"]}],"materials":[{"name":"Bubble","reference":"assets/visio/show1-48.webp","views":[["assets/visio/show1-6.webp","assets/visio/show1-8.webp","assets/visio/show1-11.webp","assets/visio/show1-13.webp"],["assets/visio/show1-29.webp","assets/visio/show1-38.webp","assets/visio/show1-47.webp","assets/visio/show1-52.webp"],["assets/visio/show1-33.webp","assets/visio/show1-10.webp","assets/visio/show1-16.webp","assets/visio/show1-19.webp"],["assets/visio/show1-15.webp","assets/visio/show1-18.webp","assets/visio/show1-23.webp","assets/visio/show1-27.webp"]]},{"name":"Glass","reference":"assets/visio/show1-26.webp","views":[["assets/visio/show1-24.webp","assets/visio/show1-54.webp","assets/visio/show1-56.webp","assets/visio/show1-20.webp"],["assets/visio/show1-51.webp","assets/visio/show1-61.webp","assets/visio/show1-64.webp","assets/visio/show1-41.webp"],["assets/visio/show1-68.webp","assets/visio/show1-17.webp","assets/visio/show1-25.webp","assets/visio/show1-67.webp"],["assets/visio/show1-39.webp","assets/visio/show1-43.webp","assets/visio/show1-49.webp","assets/visio/show1-35.webp"]]},{"name":"Flame","reference":"assets/visio/show1-60.webp","views":[["assets/visio/show1-65.webp","assets/visio/show1-28.webp","assets/visio/show1-30.webp","assets/visio/show1-31.webp"],["assets/visio/show1-46.webp","assets/visio/show1-57.webp","assets/visio/show1-34.webp","assets/visio/show1-40.webp"],["assets/visio/show1-66.webp","assets/visio/show1-14.webp","assets/visio/show1-22.webp","assets/visio/show1-63.webp"],["assets/visio/show1-45.webp","assets/visio/show1-32.webp","assets/visio/show1-37.webp","assets/visio/show1-42.webp"]]},{"name":"Ice","reference":"assets/visio/show1-7.webp","views":[["assets/visio/show1-59.webp","assets/visio/show1-55.webp","assets/visio/show1-2.webp","assets/visio/show1-53.webp"],["assets/visio/show1-12.webp","assets/visio/show1-4.webp","assets/visio/show1-21.webp","assets/visio/show1-36.webp"],["assets/visio/show1-58.webp","assets/visio/show1-50.webp","assets/visio/show1-62.webp","assets/visio/show1-44.webp"],["assets/visio/show1-3.webp","assets/visio/show1-1.webp","assets/visio/show1-5.webp","assets/visio/show1-9.webp"]]},{"name":"Smoke","reference":"assets/visio/show2-19.webp","views":[["assets/visio/show2-23.webp","assets/visio/show2-24.webp","assets/visio/show2-29.webp","assets/visio/show2-30.webp"],["assets/visio/show2-14.webp","assets/visio/show2-27.webp","assets/visio/show2-35.webp","assets/visio/show2-31.webp"],["assets/visio/show2-49.webp","assets/visio/show2-52.webp","assets/visio/show2-54.webp","assets/visio/show2-44.webp"],["assets/visio/show2-57.webp","assets/visio/show2-2.webp","assets/visio/show2-3.webp","assets/visio/show2-56.webp"]]},{"name":"Tape","reference":"assets/visio/show2-47.webp","views":[["assets/visio/show2-6.webp","assets/visio/show2-8.webp","assets/visio/show2-11.webp","assets/visio/show2-17.webp"],["assets/visio/show2-26.webp","assets/visio/show2-37.webp","assets/visio/show2-42.webp","assets/visio/show2-16.webp"],["assets/visio/show2-25.webp","assets/visio/show2-38.webp","assets/visio/show2-18.webp","assets/visio/show2-20.webp"],["assets/visio/show2-28.webp","assets/visio/show2-32.webp","assets/visio/show2-36.webp","assets/visio/show2-21.webp"]]},{"name":"Water","reference":"assets/visio/show2-63.webp","views":[["assets/visio/show2-65.webp","assets/visio/show2-60.webp","assets/visio/show2-61.webp","assets/visio/show2-66.webp"],["assets/visio/show2-55.webp","assets/visio/show2-70.webp","assets/visio/show2-39.webp","assets/visio/show2-59.webp"],["assets/visio/show2-40.webp","assets/visio/show2-58.webp","assets/visio/show2-10.webp","assets/visio/show2-50.webp"],["assets/visio/show2-22.webp","assets/visio/show2-4.webp","assets/visio/show2-15.webp","assets/visio/show2-33.webp"]]},{"name":"Flame shapes","kind":"non-glyph","sampleNames":["Flame shape 1","Flame shape 2","Flame shape 3"],"views":[["assets/non-glyph/01-mask.webp","assets/non-glyph/04-mask.webp","assets/non-glyph/07-mask.webp"],["assets/non-glyph/01-rgba.webp","assets/non-glyph/04-rgba.webp","assets/non-glyph/07-rgba.webp"],["assets/non-glyph/01-rgb.webp","assets/non-glyph/04-rgb.webp","assets/non-glyph/07-rgb.webp"],["assets/non-glyph/01-alpha.webp","assets/non-glyph/04-alpha.webp","assets/non-glyph/07-alpha.webp"]]},{"name":"Ice shapes","kind":"non-glyph","sampleNames":["Ice shape 1","Ice shape 2","Ice shape 3"],"views":[["assets/non-glyph/02-mask.webp","assets/non-glyph/05-mask.webp","assets/non-glyph/08-mask.webp"],["assets/non-glyph/02-rgba.webp","assets/non-glyph/05-rgba.webp","assets/non-glyph/08-rgba.webp"],["assets/non-glyph/02-rgb.webp","assets/non-glyph/05-rgb.webp","assets/non-glyph/08-rgb.webp"],["assets/non-glyph/02-alpha.webp","assets/non-glyph/05-alpha.webp","assets/non-glyph/08-alpha.webp"]]},{"name":"Ribbon shapes","kind":"non-glyph","sampleNames":["Ribbon shape 1","Ribbon shape 2","Ribbon shape 3"],"views":[["assets/non-glyph/03-mask.webp","assets/non-glyph/06-mask.webp","assets/non-glyph/09-mask.webp"],["assets/non-glyph/03-rgba.webp","assets/non-glyph/06-rgba.webp","assets/non-glyph/09-rgba.webp"],["assets/non-glyph/03-rgb.webp","assets/non-glyph/06-rgb.webp","assets/non-glyph/09-rgb.webp"],["assets/non-glyph/03-alpha.webp","assets/non-glyph/06-alpha.webp","assets/non-glyph/09-alpha.webp"]]}]};
+  const viewButtons = [...document.querySelectorAll('[data-material-view]')];
+  let materialView = 1;
+  const materialViewNames = ['Mask', 'RGBA', 'RGB', 'Alpha'];
+  let viewRequest = 0;
+  let viewLoading = false;
+  function materialFrame(material, sample, view) {
+    const info = visio.materials[material];
+    const image = new Image();
+    image.src = info.views[view][sample];
+    const name = info.sampleNames ? info.sampleNames[sample] : info.name + ' example ' + (sample + 1);
+    image.alt = name + ' — ' + materialViewNames[view];
+    return image;
+  }
+
+  function makeCard(choice) {
+    const material = choices.indexOf(choice);
+    const info = visio.materials[material];
+    const card = document.createElement('figure');
+    card.className = 'material-card';
+    card.dataset.material = info.name.toLowerCase();
+    if (info.kind) card.dataset.kind = info.kind;
+    const inner = document.createElement('div');
+    inner.className = 'material-card-inner';
+    const heading = document.createElement('h3');
+    if (info.reference) {
+      const reference = document.createElement('img');
+      reference.src = info.reference;
+      reference.alt = 'Material exemplar';
+      heading.append(reference);
+    }
+    heading.append(info.name);
+    if (info.note) heading.title = info.note;
+    const samples = document.createElement('div');
+    samples.className = 'material-samples';
+    samples.dataset.mode = materialViewNames[materialView];
+    for (let i = 0; i < info.views[0].length; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'material-sample';
+      slot.append(materialFrame(material, i, materialView));
+      samples.append(slot);
+    }
+    inner.append(heading, samples);
+    card.append(inner);
+    return card;
+  }
+
+  async function setMaterialView(value) {
+    const request = ++viewRequest;
+    if (value === materialView) {
+      viewLoading = false;
+      return;
+    }
+    viewLoading = true;
+    const frames = [];
+    for (const [material, card] of cards) {
+      const samples = card.querySelector('.material-samples');
+      [...samples.children].forEach((slot, i) => {
+        frames.push({slot, image: materialFrame(material, i, value)});
+      });
+    }
+    try {
+      await Promise.all(frames.map(({image}) => image.decode()));
+    } catch {
+      if (request === viewRequest) viewLoading = false;
+      return;
+    }
+    if (request !== viewRequest) return;
+    materialView = value;
+    viewLoading = false;
+    for (const {slot, image} of frames) {
+      slot.parentElement.dataset.mode = materialViewNames[value];
+      const old = slot.lastElementChild;
+      if (reducedMotion.matches || slot.closest('figure').getAttribute('aria-hidden') === 'true') {
+        slot.replaceChildren(image);
+      } else {
+        for (const previous of slot.children) previous.getAnimations().forEach(animation => animation.cancel());
+        old.setAttribute('aria-hidden', 'true');
+        slot.replaceChildren(old, image);
+        const timing = {duration: 230, easing: 'ease-in-out', fill: 'both'};
+        old.animate([{opacity: 1}, {opacity: 0}], timing);
+        image.animate([{opacity: 0}, {opacity: 1}], timing).onfinish = () => {
+          old.getAnimations().forEach(animation => animation.cancel());
+          old.remove();
+        };
+      }
+    }
+    viewButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === value)));
+  }
+  const carousel = viewport.closest('.material-carousel');
+  const playback = document.getElementById('material-play');
+  let playing = !reducedMotion.matches;
+  let manualUntil = 0;
+  function updatePlayback() {
+    carousel.dataset.play = String(playing);
+    playback.textContent = playing ? 'Pause' : 'Play';
+    playback.setAttribute('aria-pressed', String(!playing));
+  }
+  function canAutoplay() {
+    const area = viewport.getBoundingClientRect();
+    return playing && !document.hidden && area.bottom > 0 && area.top < window.innerHeight;
+  }
+  function delayAutoplay() { manualUntil = Date.now() + 3200; }
+  viewButtons.forEach((button, i) => button.addEventListener('click', () => {
+    delayAutoplay();
+    setMaterialView(i);
+  }));
+  playback.addEventListener('click', () => {
+    playing = !playing;
+    manualUntil = 0;
+    updatePlayback();
+  });
+  document.getElementById('materials').addEventListener('pointerdown', delayAutoplay);
+  document.getElementById('materials').addEventListener('keydown', delayAutoplay);
+  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) playing = false; updatePlayback(); });
+  updatePlayback();
+  setInterval(() => {
+    if (canAutoplay() && Date.now() >= manualUntil && !viewLoading) setMaterialView((materialView + 1) % 4);
+  }, 1450);
+
+  function bsgImage(source, description, style) {
+    const img = new Image();
+    img.src = source;
+    img.alt = description;
+    if (style) img.className = style;
+    return img;
+  }
+
+  const bsgGrid = document.getElementById('bsg-grid');
+  const bsgSlider = document.getElementById('bsg-strength');
+  const bsgValue = document.getElementById('bsg-value');
+  bsgGrid.replaceChildren();
+  const bsgTicks = [...document.querySelectorAll('.bsg-ticks span')];
+  function setFader(step) {
+    const strength = visio.strengths[step];
+    bsgSlider.value = String(step);
+    bsgSlider.setAttribute('aria-valuetext', strength);
+    bsgSlider.style.setProperty('--fader-fill', (step * 25) + '%');
+    bsgValue.value = 'δ = ' + strength;
+    bsgTicks.forEach((mark, i) => mark.dataset.active = String(i === step));
+  }
+  setFader(0);
+  const bsgStages = visio.bsg.map(example => {
+    const card = document.createElement('div');
+    card.className = 'bsg-card';
+    const reference = document.createElement('div');
+    reference.className = 'bsg-reference';
+    reference.append(bsgImage(example.clean, 'Input mask for ' + example.name), 'Input',
+      bsgImage(example.reference, 'Material exemplar for ' + example.name, 'bsg-transparent'), 'Material');
+    const stage = document.createElement('div');
+    stage.className = 'bsg-stage bsg-transparent';
+    card.append(reference, stage);
+    bsgGrid.append(card);
+    return stage;
+  });
+  let bsgRequest = 0;
+  function bsgFrame(example, step) {
+    const frame = document.createElement('div');
+    frame.className = 'bsg-frame';
+    const strength = visio.strengths[step];
+    frame.append(
+      bsgImage(example.rgba[step], example.name + ' RGBA at δ = ' + strength, 'bsg-rgba'),
+      bsgImage(example.mask[step], example.name + ' stylized mask at δ = ' + strength, 'bsg-mask')
+    );
+    return frame;
+  }
+  function showBsgFrames(frames, step, animate) {
+    bsgStages.forEach((stage, i) => {
+      const previous = stage.lastElementChild;
+      const frame = frames[i];
+      if (animate && previous && !reducedMotion.matches) {
+        stage.replaceChildren(previous, frame);
+        previous.setAttribute('aria-hidden', 'true');
+        frame.animate([{opacity: 0}, {opacity: 1}], {duration: 220, fill: 'both'}).onfinish = () => previous.remove();
+      } else {
+        stage.replaceChildren(frame);
+      }
+    });
+    bsgGrid.dataset.strength = visio.strengths[step];
+  }
+  showBsgFrames(visio.bsg.map(example => bsgFrame(example, 0)), 0, false);
+  bsgSlider.addEventListener('input', async () => {
+    const step = Number(bsgSlider.value);
+    setFader(step);
+    const request = ++bsgRequest;
+    const frames = visio.bsg.map(example => bsgFrame(example, step));
+    try {
+      await Promise.all(frames.flatMap(frame => [...frame.children].map(img => img.decode())));
+      if (request === bsgRequest) showBsgFrames(frames, step, true);
+    } catch {
+      if (request !== bsgRequest) return;
+      setFader(visio.strengths.indexOf(bsgGrid.dataset.strength));
+    }
+  });
+
+  const total = choices.length;
+  choices.forEach((choice, i) => {
+    const card = makeCard(choice);
+    viewport.append(card);
+    cards.set(i, card);
+  });
+
+  let offset = 0;
+  let cardWidth = 0;
+  let pitch = 0;
+  let speed = 0;
+  let cruiseDirection = 1;
+  let destination = null;
+  let drag = null;
+  let lastTime = 0;
+  let previousActive = -1;
+  let animation = 0;
+  const wrap = (value, length) => ((value % length) + length) % length;
+
+  function renderCards() {
+    const cycle = pitch * total;
+    if (!cycle) return;
+    for (const [i, card] of cards) {
+      const x = wrap(i * pitch - offset + pitch, cycle) - pitch;
+      card.style.transform = 'translate3d(' + x + 'px,0,0)';
+      card.setAttribute('aria-hidden', String(x + cardWidth <= 0 || x >= viewport.clientWidth));
+    }
+    const active = wrap(Math.round(offset / pitch), total);
+    if (active !== previousActive) {
+      choices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === active)));
+      previousActive = active;
+    }
+  }
+
+  function measure() {
+    const progress = pitch ? offset / pitch : 0;
+    const style = getComputedStyle(viewport);
+    cardWidth = cards.get(0).getBoundingClientRect().width;
+    pitch = cardWidth + parseFloat(style.getPropertyValue('--card-gap'));
+    offset = progress * pitch;
+    destination = null;
+    renderCards();
+  }
+  new ResizeObserver(measure).observe(viewport);
+  measure();
+
+  function tick(now) {
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.04) : 0;
+    lastTime = now;
+    if (!drag && !document.hidden && pitch > 0) {
+      if (destination !== null) {
+        const remaining = destination - offset;
+        if (Math.abs(remaining) < 0.25) {
+          offset = destination;
+          destination = null;
+        } else {
+          offset += remaining * (1 - Math.exp(-dt * 10));
+        }
+      } else {
+        const cruise = canAutoplay() && !reducedMotion.matches ? 19 * cruiseDirection : 0;
+        speed = cruise + (speed - cruise) * Math.exp(-dt * (cruise ? 5.8 : 4.2));
+        if (Math.abs(speed) < 0.25) speed = 0;
+        offset += speed * dt;
+        if (Math.abs(offset) > pitch * total * 2) offset = wrap(offset, pitch * total);
+      }
+      renderCards();
+    }
+    animation = requestAnimationFrame(tick);
+  }
+  animation = requestAnimationFrame(tick);
+  window.addEventListener('pagehide', () => cancelAnimationFrame(animation));
+  window.addEventListener('pageshow', event => { if (event.persisted) animation = requestAnimationFrame(tick); });
+
+  function jumpTo(i) {
+    if (!pitch) return;
+    delayAutoplay();
+    speed = 0;
+    const cycle = pitch * total;
+    const delta = wrap(i * pitch - offset + cycle / 2, cycle) - cycle / 2;
+    if (reducedMotion.matches) {
+      offset += delta;
+      renderCards();
+    } else destination = offset + delta;
+  }
+  choices.forEach((choice, i) => choice.addEventListener('click', () => jumpTo(i)));
+  viewport.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    jumpTo(wrap(Math.round(offset / pitch) + (event.key === 'ArrowLeft' ? -1 : 1), total));
+  });
+  viewport.addEventListener('pointerdown', event => {
+    if (drag || event.button !== 0 || !event.isPrimary) return;
+    destination = null;
+    speed = 0;
+    delayAutoplay();
+    drag = {id: event.pointerId, x: event.clientX, time: event.timeStamp, velocity: 0};
+    viewport.setPointerCapture(event.pointerId);
+    viewport.dataset.dragging = 'true';
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = drag.x - event.clientX;
+    const dt = Math.max(8, event.timeStamp - drag.time);
+    const instant = Math.max(-2400, Math.min(2400, dx * 1000 / dt));
+    drag.velocity = drag.velocity * 0.35 + instant * 0.65;
+    drag.x = event.clientX;
+    drag.time = event.timeStamp;
+    offset += dx;
+    renderCards();
+  });
+  function endDrag(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const release = event.type === 'pointerup' && event.timeStamp - drag.time < 100;
+    speed = release && !reducedMotion.matches ? drag.velocity : 0;
+    if (Math.abs(speed) > 24) cruiseDirection = Math.sign(speed);
+    drag = null;
+    delete viewport.dataset.dragging;
+    delayAutoplay();
+  }
+  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointercancel', endDrag);
+  viewport.addEventListener('lostpointercapture', endDrag);
+
+  document.getElementById('copy').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const bib = document.getElementById('bib');
+    try {
+      await navigator.clipboard.writeText(bib.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(bib);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => button.textContent = 'Copy', 1600);
   });
 </script>
-</body>
-</html>
+
+
+</body></html>
