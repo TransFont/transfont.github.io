@@ -293,17 +293,17 @@
 <main>
 <div class="hero-scene" id="overview">
   <div class="hero-backdrop" aria-hidden="true">
-    <img class="hero-glyph" src="assets/visio/show1-29.webp" alt="">
-    <img class="hero-glyph" src="assets/visio/show1-51.webp" alt="">
-    <img class="hero-glyph" src="assets/visio/show1-46.webp" alt="">
-    <img class="hero-glyph" src="assets/visio/hero-rabbit.webp" alt="">
-    <img class="hero-glyph" src="assets/visio/show2-14.webp" alt="">
-    <img class="hero-glyph" src="assets/visio/teaser-13.webp" alt="">
+    <img class="hero-glyph" src="assets/visio/show1-29.webp" alt="" fetchpriority="low" decoding="async">
+    <img class="hero-glyph" src="assets/visio/show1-51.webp" alt="" fetchpriority="low" decoding="async">
+    <img class="hero-glyph" src="assets/visio/show1-46.webp" alt="" fetchpriority="low" decoding="async">
+    <img class="hero-glyph" src="assets/visio/hero-rabbit.webp" alt="" fetchpriority="low" decoding="async">
+    <img class="hero-glyph" src="assets/visio/show2-14.webp" alt="" fetchpriority="low" decoding="async">
+    <img class="hero-glyph" src="assets/visio/teaser-13.webp" alt="" fetchpriority="low" decoding="async">
     <div class="hero-far">
-      <img src="assets/visio/show1-57.webp" alt="">
-      <img src="assets/visio/show1-61.webp" alt="">
-      <img src="assets/visio/show2-31.webp" alt="">
-      <img src="assets/visio/show2-39.webp" alt="">
+      <img src="assets/visio/show1-57.webp" alt="" fetchpriority="low" decoding="async">
+      <img src="assets/visio/show1-61.webp" alt="" fetchpriority="low" decoding="async">
+      <img src="assets/visio/show2-31.webp" alt="" fetchpriority="low" decoding="async">
+      <img src="assets/visio/show2-39.webp" alt="" fetchpriority="low" decoding="async">
     </div>
   </div>
   <div class="wrap hero">
@@ -331,7 +331,7 @@
 
 <div class="wrap">
   <figure class="hero-teaser-figure">
-    <img src="assets/teaser.jpg" alt="Transparent glyphs composited on backgrounds and a flame boundary stylization sweep">
+    <img src="assets/teaser.jpg" loading="lazy" decoding="async" alt="Transparent glyphs composited on backgrounds and a flame boundary stylization sweep">
     <figcaption>TransFont generates artistic typography from a transparent material exemplar and enables control over boundary stylization strength.</figcaption>
   </figure>
 </div>
@@ -461,10 +461,13 @@
   const materialViewNames = ['Mask', 'RGBA', 'RGB', 'Alpha'];
   let viewRequest = 0;
   let viewLoading = false;
-  function materialFrame(material, sample, view) {
+  function materialFrame(material, sample, view, defer = false) {
     const info = visio.materials[material];
     const image = new Image();
-    image.src = info.views[view][sample];
+    image.decoding = 'async';
+    const source = info.views[view][sample];
+    if (defer) image.dataset.deferredSrc = source;
+    else image.src = source;
     const name = info.sampleNames ? info.sampleNames[sample] : info.name + ' example ' + (sample + 1);
     image.alt = name + ' — ' + materialViewNames[view];
     return image;
@@ -482,7 +485,8 @@
     const heading = document.createElement('h3');
     if (info.reference) {
       const reference = document.createElement('img');
-      reference.src = info.reference;
+      reference.dataset.deferredSrc = info.reference;
+      reference.decoding = 'async';
       reference.alt = 'Material exemplar';
       heading.append(reference);
     }
@@ -494,7 +498,7 @@
     for (let i = 0; i < info.views[0].length; i++) {
       const slot = document.createElement('div');
       slot.className = 'material-sample';
-      slot.append(materialFrame(material, i, materialView));
+      slot.append(materialFrame(material, i, materialView, true));
       samples.append(slot);
     }
     inner.append(heading, samples);
@@ -503,6 +507,7 @@
   }
 
   async function setMaterialView(value) {
+    startMaterials();
     const request = ++viewRequest;
     if (value === materialView) {
       viewLoading = false;
@@ -575,11 +580,12 @@
     if (canAutoplay() && Date.now() >= manualUntil && !viewLoading) setMaterialView((materialView + 1) % 4);
   }, 1450);
 
-  function bsgImage(source, description, style, priority = 'low') {
+  function bsgImage(source, description, style, priority = 'low', defer = false) {
     const img = new Image();
     img.fetchPriority = priority;
     img.decoding = 'async';
-    img.src = source;
+    if (defer) img.dataset.deferredSrc = source;
+    else img.src = source;
     img.alt = description;
     if (style) img.className = style;
     return img;
@@ -604,8 +610,8 @@
     card.className = 'bsg-card';
     const reference = document.createElement('div');
     reference.className = 'bsg-reference';
-    reference.append(bsgImage(example.clean, 'Input mask for ' + example.name), 'Input',
-      bsgImage(example.reference, 'Material exemplar for ' + example.name, 'bsg-transparent'), 'Material');
+    reference.append(bsgImage(example.clean, 'Input mask for ' + example.name, '', 'low', true), 'Input',
+      bsgImage(example.reference, 'Material exemplar for ' + example.name, 'bsg-transparent', 'low', true), 'Material');
     const stage = document.createElement('div');
     stage.className = 'bsg-stage bsg-transparent';
     card.append(reference, stage);
@@ -686,6 +692,7 @@
   async function warmBsg() {
     if (bsgWarmup) return;
     bsgWarmup = true;
+    activateDeferredImages(bsgGrid);
     if (!bsgRequest) await changeBsg(0, false);
     // Warm one strength at a time so a manual selection can jump the queue.
     for (let step = 0; step < visio.strengths.length; step++) {
@@ -699,7 +706,7 @@
       if (!entry.isIntersecting) return;
       bsgObserver.disconnect();
       warmBsg();
-    }, {rootMargin: '1400px 0px'});
+    }, {rootMargin: '750px 0px'});
     bsgObserver.observe(bsgDemo);
   } else {
     warmBsg();
@@ -718,6 +725,31 @@
     viewport.append(card);
     cards.set(i, card);
   });
+
+  let materialsStarted = false;
+  function activateDeferredImages(region) {
+    for (const image of region.querySelectorAll('img[data-deferred-src]')) {
+      image.src = image.dataset.deferredSrc;
+      delete image.dataset.deferredSrc;
+    }
+  }
+
+  function startMaterials() {
+    if (materialsStarted) return;
+    materialsStarted = true;
+    activateDeferredImages(viewport);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const materialObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      materialObserver.disconnect();
+      startMaterials();
+    }, {rootMargin: '450px 0px'});
+    materialObserver.observe(viewport);
+  } else {
+    startMaterials();
+  }
 
   let offset = 0;
   let cardWidth = 0;
@@ -761,7 +793,7 @@
   function tick(now) {
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.04) : 0;
     lastTime = now;
-    if (!drag && !document.hidden && pitch > 0) {
+    if (materialsStarted && !drag && !document.hidden && pitch > 0) {
       if (destination !== null) {
         const remaining = destination - offset;
         if (Math.abs(remaining) < 0.25) {
@@ -786,6 +818,7 @@
   window.addEventListener('pageshow', event => { if (event.persisted) animation = requestAnimationFrame(tick); });
 
   function jumpTo(i) {
+    startMaterials();
     if (!pitch) return;
     delayAutoplay();
     speed = 0;
