@@ -292,6 +292,13 @@
     .image-load-bar::before{transition:none}
     .image-load-bar[data-state="loading"]::after{animation:none}
   }
+  .method-image-stage{position:relative;min-height:44px}
+  [data-image-wait]::after{content:"";position:absolute;z-index:3;top:50%;left:50%;
+    width:20px;height:20px;box-sizing:border-box;margin:-10px 0 0 -10px;border-radius:50%;
+    border:2px solid #78aaff55;border-top-color:#78aaff;box-shadow:0 0 8px #2f6df640;
+    pointer-events:none;animation:pending-image-spin 700ms linear infinite}
+  @keyframes pending-image-spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){[data-image-wait]::after{animation:none}}
 </style>
 
 <!-- Privacy-friendly analytics by Plausible -->
@@ -364,7 +371,9 @@
     <h2 class="with-image-status"><span id="method-image-status" class="image-load-bar" role="status" aria-label="Images awaiting load"></span>Method</h2>
     <p>A single RGBA exemplar is transformed into diverse pseudo-glyph training samples. TransFont generates RGB appearance and alpha transparency jointly. Boundary Stylization Guidance blends shape-preserving and style-deforming predictions during inference, with strength <i>δ</i> scaling their difference.</p>
     <figure>
-      <img src="assets/site/overview.webp" alt="The three components of TransFont" loading="lazy">
+      <div class="method-image-stage">
+        <img src="assets/site/overview.webp" alt="The three components of TransFont" loading="lazy">
+      </div>
       <figcaption>Overview of TransFont. (a) Single-Exemplar Data Engine constructs diverse RGBA training samples from one exemplar. (b) Unified Appearance-Transparency Generation jointly synthesizes RGB and alpha. (c) Controllable Boundary Deformation adjusts the glyph-mask boundary.</figcaption>
     </figure>
   </div>
@@ -485,14 +494,34 @@
     bar.title = message;
   }
 
+  const decodedSources = new Set();
+
+  async function decodeImage(image) {
+    await image.decode();
+    decodedSources.add(image.src);
+  }
+
+  function showImageWait(slot, images, ready) {
+    const batch = Symbol();
+    slot.imageWaitBatch = batch;
+    slot.toggleAttribute('data-image-wait', images.some(image => !decodedSources.has(image.src)));
+    const clear = () => {
+      if (slot.imageWaitBatch === batch) slot.removeAttribute('data-image-wait');
+    };
+    ready.then(clear, clear);
+  }
+
   function watchInitialImages(bar, images) {
     const batch = Symbol();
     bar.imageBatch = batch;
+    if (images.every(image => decodedSources.has(image.src))) {
+      return Promise.allSettled(images.map(decodeImage));
+    }
     let loaded = 0;
     setImageStatus(bar, 'loading', 'Loading images');
     bar.style.setProperty('--loaded', '0%');
     return Promise.allSettled(images.map(async image => {
-      await image.decode();
+      await decodeImage(image);
       if (bar.imageBatch === batch) bar.style.setProperty('--loaded', (++loaded / images.length * 95) + '%');
     }));
   }
@@ -505,7 +534,9 @@
   const methodImage = document.querySelector('#method figure img');
   const methodBar = document.getElementById('method-image-status');
   function watchMethodImage() {
-    watchInitialImages(methodBar, [methodImage]).then(results => finishInitialImages(methodBar, results));
+    const ready = watchInitialImages(methodBar, [methodImage]);
+    showImageWait(methodImage.parentElement, [methodImage], ready);
+    ready.then(results => finishInitialImages(methodBar, results));
   }
   if (methodImage.complete || !('IntersectionObserver' in window)) {
     watchMethodImage();
@@ -575,6 +606,10 @@
     if (samples.dataset.mode === mode) {
       pendingCardViews.delete(card);
       activateDeferredImages(card);
+      for (const slot of samples.children) {
+        const image = slot.lastElementChild;
+        showImageWait(slot, [image], decodeImage(image));
+      }
       return;
     }
     if (pendingCardViews.get(card)?.mode === mode) return;
@@ -584,7 +619,11 @@
       slot, image: materialFrame(material, i, value)
     }));
     try {
-      await Promise.all(frames.map(({image}) => image.decode()));
+      await Promise.all(frames.map(({slot, image}) => {
+        const ready = decodeImage(image);
+        showImageWait(slot, [image], ready);
+        return ready;
+      }));
       if (pendingCardViews.get(card) !== request || value !== materialView) return;
       samples.dataset.mode = mode;
       for (const {slot, image} of frames) {
@@ -715,7 +754,7 @@
     });
     entry = {frames, images, ready: false};
     bsgCache.set(step, entry);
-    entry.decoded = Promise.all(images.map(img => img.decode())).then(() => {
+    entry.decoded = Promise.all(images.map(decodeImage)).then(() => {
       entry.ready = true;
     }).catch(error => {
       bsgCache.delete(step);
@@ -750,6 +789,10 @@
     const bar = document.getElementById('bsg-image-status');
     activateDeferredImages(bsgGrid);
     const images = [...bsgGrid.querySelectorAll('.bsg-reference img'), ...entry.images];
+    entry.frames.forEach((frame, i) => {
+      const pair = [...frame.querySelectorAll('img')];
+      showImageWait(bsgStages[i], pair, Promise.all(pair.map(decodeImage)));
+    });
     bsgGrid.setAttribute('aria-busy', 'true');
     const [results, decoded] = await Promise.all([
       watchInitialImages(bar, images),
@@ -829,6 +872,7 @@
     for (const image of region.querySelectorAll('img[data-deferred-src]')) {
       image.src = image.dataset.deferredSrc;
       delete image.dataset.deferredSrc;
+      decodeImage(image).catch(() => {});
     }
   }
 
@@ -877,6 +921,15 @@
 
     const bar = document.getElementById('materials-image-status');
     const mode = materialViewNames[materialView];
+    const cached = visible.every(i => {
+      const material = visio.materials[i];
+      const sources = material.reference ? [material.reference, ...material.views[materialView]] : material.views[materialView];
+      return sources.every(source => decodedSources.has(new URL(source, document.baseURI).href));
+    });
+    if (cached && bar.dataset.state === 'ready') {
+      materialProgressSettled = true;
+      return;
+    }
     let expected = 0;
     let displayed = 0;
     let waiting = false;
