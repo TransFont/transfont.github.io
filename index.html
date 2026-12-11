@@ -486,12 +486,14 @@
   }
 
   function watchInitialImages(bar, images) {
+    const batch = Symbol();
+    bar.imageBatch = batch;
     let loaded = 0;
     setImageStatus(bar, 'loading', 'Loading images');
     bar.style.setProperty('--loaded', '0%');
     return Promise.allSettled(images.map(async image => {
       await image.decode();
-      bar.style.setProperty('--loaded', (++loaded / images.length * 100) + '%');
+      if (bar.imageBatch === batch) bar.style.setProperty('--loaded', (++loaded / images.length * 95) + '%');
     }));
   }
 
@@ -611,7 +613,10 @@
     viewButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === value)));
     const request = ++viewRequest;
     viewLoading = true;
-    await Promise.all([...nearbyCards].map(i => updateCardView(i, cards.get(i), value)));
+    const updates = [...nearbyCards].map(i => updateCardView(i, cards.get(i), value));
+    updateMaterialsProgress();
+    await Promise.all(updates);
+    updateMaterialsProgress();
     if (request === viewRequest) viewLoading = false;
   }
   const carousel = viewport.closest('.material-carousel');
@@ -743,24 +748,26 @@
     const request = ++bsgRequest;
     const entry = loadBsgStep(step, 'high');
     const bar = document.getElementById('bsg-image-status');
-    if (bar.dataset.state !== 'ready') {
-      watchInitialImages(bar, entry.images);
-    }
-    if (!entry.ready) {
-      bsgGrid.setAttribute('aria-busy', 'true');
-      try { await entry.decoded; } catch {
-        if (request === bsgRequest) {
-          bsgGrid.removeAttribute('aria-busy');
-          if (bar.dataset.state !== 'ready') setImageStatus(bar, 'error', 'Some images could not load');
-          bsgSelection = visio.strengths.indexOf(bsgGrid.dataset.strength);
-          setFader(bsgSelection);
-        }
-        return;
-      }
-    }
+    activateDeferredImages(bsgGrid);
+    const images = [...bsgGrid.querySelectorAll('.bsg-reference img'), ...entry.images];
+    bsgGrid.setAttribute('aria-busy', 'true');
+    const [results, decoded] = await Promise.all([
+      watchInitialImages(bar, images),
+      entry.decoded.then(() => true, () => false)
+    ]);
     if (request !== bsgRequest) return;
+    if (!decoded) {
+      bsgGrid.removeAttribute('aria-busy');
+      finishInitialImages(bar, results);
+      bsgSelection = visio.strengths.indexOf(bsgGrid.dataset.strength);
+      setFader(bsgSelection);
+      return;
+    }
     showBsgFrames(entry.frames, step, animate);
-    setImageStatus(bar, 'ready', 'Images loaded');
+    const fades = entry.frames.flatMap(frame => frame.getAnimations());
+    await Promise.allSettled(fades.map(fade => fade.finished));
+    if (request !== bsgRequest) return;
+    finishInitialImages(bar, results);
     bsgGrid.removeAttribute('aria-busy');
     clearTimeout(bsgPreloadTimer);
     bsgPreloadTimer = setTimeout(async () => {
@@ -829,9 +836,7 @@
     if (materialsStarted) return;
     materialsStarted = true;
     renderCards();
-    const bar = document.getElementById('materials-image-status');
-    const images = [...nearbyCards].flatMap(i => [...cards.get(i).querySelectorAll('img[src]')]);
-    watchInitialImages(bar, images).then(results => finishInitialImages(bar, results));
+    updateMaterialsProgress();
   }
 
   if ('IntersectionObserver' in window) {
@@ -856,6 +861,54 @@
   let previousActive = -1;
   let animation = 0;
   let nearbyCards = new Set();
+  let materialProgressKey = '';
+  let materialProgressSettled = false;
+
+  function updateMaterialsProgress() {
+    if (!materialsStarted || !nearbyCards.size) return;
+    const visible = [...nearbyCards].filter(i => cards.get(i).getAttribute('aria-hidden') === 'false');
+    if (!visible.length) return;
+    const key = materialView + ':' + visible.join(',');
+    if (key !== materialProgressKey) {
+      materialProgressKey = key;
+      materialProgressSettled = false;
+    }
+    if (materialProgressSettled) return;
+
+    const bar = document.getElementById('materials-image-status');
+    const mode = materialViewNames[materialView];
+    let expected = 0;
+    let displayed = 0;
+    let waiting = false;
+    for (const i of visible) {
+      const card = cards.get(i);
+      const samples = card.querySelector('.material-samples');
+      const reference = card.querySelector('h3 img');
+      const viewMatches = samples.dataset.mode === mode;
+      waiting ||= pendingCardViews.has(card);
+      expected += samples.children.length + Number(!!reference);
+      if (reference) {
+        waiting ||= !reference.complete;
+        displayed += Number(!!reference.naturalWidth);
+      }
+      if (!viewMatches) continue;
+      for (const slot of samples.children) {
+        const image = slot.lastElementChild;
+        const animating = image.getAnimations().some(animation => animation.playState === 'running');
+        waiting ||= !image.complete || animating;
+        displayed += Number(!!image.naturalWidth && !animating);
+      }
+    }
+    if (waiting) {
+      const progress = Math.min(95, displayed / expected * 100);
+      bar.style.setProperty('--loaded', progress + '%');
+      if (bar.dataset.state !== 'loading') setImageStatus(bar, 'loading', 'Loading visible images');
+      return;
+    }
+    materialProgressSettled = true;
+    const ready = displayed === expected;
+    setImageStatus(bar, ready ? 'ready' : 'error', ready ? 'Visible images loaded' : 'Some images could not load');
+  }
   const wrap = (value, length) => ((value % length) + length) % length;
 
   function renderCards() {
@@ -876,6 +929,7 @@
       }
     }
     nearbyCards = nearby;
+    updateMaterialsProgress();
     const active = wrap(Math.round(offset / pitch), total);
     if (active !== previousActive) {
       choices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === active)));
