@@ -575,8 +575,10 @@
     if (canAutoplay() && Date.now() >= manualUntil && !viewLoading) setMaterialView((materialView + 1) % 4);
   }, 1450);
 
-  function bsgImage(source, description, style) {
+  function bsgImage(source, description, style, priority = 'low') {
     const img = new Image();
+    img.fetchPriority = priority;
+    img.decoding = 'async';
     img.src = source;
     img.alt = description;
     if (style) img.className = style;
@@ -611,43 +613,103 @@
     return stage;
   });
   let bsgRequest = 0;
-  function bsgFrame(example, step) {
-    const frame = document.createElement('div');
-    frame.className = 'bsg-frame';
+  let bsgWarmup = false;
+  const bsgCache = new Map();
+
+  function loadBsgStep(step, priority) {
+    let entry = bsgCache.get(step);
+    if (entry && priority === 'high' && !entry.ready) {
+      entry.images.forEach(img => img.fetchPriority = 'high');
+    }
+    if (entry) return entry;
+
+    const images = [];
     const strength = visio.strengths[step];
-    frame.append(
-      bsgImage(example.rgba[step], example.name + ' RGBA at δ = ' + strength, 'bsg-rgba'),
-      bsgImage(example.mask[step], example.name + ' stylized mask at δ = ' + strength, 'bsg-mask')
-    );
-    return frame;
+    const frames = visio.bsg.map(example => {
+      const frame = document.createElement('div');
+      frame.className = 'bsg-frame';
+      const rgba = bsgImage(example.rgba[step], example.name + ' RGBA at δ = ' + strength, 'bsg-rgba', priority);
+      const mask = bsgImage(example.mask[step], example.name + ' stylized mask at δ = ' + strength, 'bsg-mask', priority);
+      images.push(rgba, mask);
+      frame.append(rgba, mask);
+      return frame;
+    });
+    entry = {frames, images, ready: false};
+    bsgCache.set(step, entry);
+    entry.decoded = Promise.all(images.map(img => img.decode())).then(() => {
+      entry.ready = true;
+    }).catch(error => {
+      bsgCache.delete(step);
+      throw error;
+    });
+    return entry;
   }
+
   function showBsgFrames(frames, step, animate) {
     bsgStages.forEach((stage, i) => {
-      const previous = stage.lastElementChild;
       const frame = frames[i];
+      const previous = stage.lastElementChild;
+      if (previous === frame) return;
+      for (const child of stage.children) child.getAnimations().forEach(animation => animation.cancel());
+      frame.removeAttribute('aria-hidden');
       if (animate && previous && !reducedMotion.matches) {
         stage.replaceChildren(previous, frame);
         previous.setAttribute('aria-hidden', 'true');
-        frame.animate([{opacity: 0}, {opacity: 1}], {duration: 220, fill: 'both'}).onfinish = () => previous.remove();
+        frame.animate([{opacity: 0}, {opacity: 1}], {duration: 180, fill: 'both'}).onfinish = () => {
+          if (stage.lastElementChild === frame) previous.remove();
+        };
       } else {
         stage.replaceChildren(frame);
       }
     });
     bsgGrid.dataset.strength = visio.strengths[step];
   }
-  showBsgFrames(visio.bsg.map(example => bsgFrame(example, 0)), 0, false);
-  bsgSlider.addEventListener('input', async () => {
+
+  async function changeBsg(step, animate = true) {
+    const request = ++bsgRequest;
+    const entry = loadBsgStep(step, 'high');
+    if (!entry.ready) {
+      bsgGrid.setAttribute('aria-busy', 'true');
+      try { await entry.decoded; } catch {
+        if (request === bsgRequest) {
+          bsgGrid.removeAttribute('aria-busy');
+          setFader(visio.strengths.indexOf(bsgGrid.dataset.strength));
+        }
+        return;
+      }
+    }
+    if (request !== bsgRequest) return;
+    showBsgFrames(entry.frames, step, animate);
+    bsgGrid.removeAttribute('aria-busy');
+  }
+
+  async function warmBsg() {
+    if (bsgWarmup) return;
+    bsgWarmup = true;
+    if (!bsgRequest) await changeBsg(0, false);
+    // Warm one strength at a time so a manual selection can jump the queue.
+    for (let step = 0; step < visio.strengths.length; step++) {
+      try { await loadBsgStep(step, 'low').decoded; } catch {}
+    }
+  }
+
+  const bsgDemo = bsgGrid.closest('.bsg-demo');
+  if ('IntersectionObserver' in window) {
+    const bsgObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      bsgObserver.disconnect();
+      warmBsg();
+    }, {rootMargin: '1400px 0px'});
+    bsgObserver.observe(bsgDemo);
+  } else {
+    warmBsg();
+  }
+  bsgDemo.addEventListener('pointerenter', warmBsg, {once: true});
+  bsgDemo.addEventListener('focusin', warmBsg, {once: true});
+  bsgSlider.addEventListener('input', () => {
     const step = Number(bsgSlider.value);
     setFader(step);
-    const request = ++bsgRequest;
-    const frames = visio.bsg.map(example => bsgFrame(example, step));
-    try {
-      await Promise.all(frames.flatMap(frame => [...frame.children].map(img => img.decode())));
-      if (request === bsgRequest) showBsgFrames(frames, step, true);
-    } catch {
-      if (request !== bsgRequest) return;
-      setFader(visio.strengths.indexOf(bsgGrid.dataset.strength));
-    }
+    changeBsg(step);
   });
 
   const total = choices.length;
