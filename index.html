@@ -276,20 +276,22 @@
   @media(max-width:600px){.hero-far img:nth-child(1),.hero-far img:nth-child(3){display:none}}
   @media(prefers-reduced-motion:reduce){.hero-far img{animation:none;transform:rotate(var(--tilt))}}
   h2.with-image-status::before{content:none}
-  .image-load-ring{position:relative;display:inline-grid;place-items:center;width:.8em;height:.8em;
-    margin-right:.42em;vertical-align:.02em;border-radius:50%;box-sizing:border-box;
-    color:var(--muted);background:var(--bg-soft);
-    box-shadow:inset 0 2px 4px #0004,inset 0 0 0 1px var(--line)}
-  .image-load-ring[data-state="loading"]::before{content:"";position:absolute;inset:0;
-    border-radius:50%;background:conic-gradient(#5791ff var(--loaded,0%),var(--line) 0)}
-  .image-load-ring[data-state="loading"]::after{content:"";position:absolute;inset:2px;
-    border-radius:50%;background:var(--bg-soft);border:2px solid transparent;
-    border-top-color:#78aaff;animation:image-load-spin .85s linear infinite}
-  .image-load-ring[data-state="ready"]::after{content:"";width:.29em;height:.15em;
-    border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-.03em) rotate(-45deg)}
-  .image-load-ring[data-state="error"]::after{content:"!";font-size:.55em}
-  @keyframes image-load-spin{to{transform:rotate(360deg)}}
-  @media(prefers-reduced-motion:reduce){.image-load-ring[data-state="loading"]::after{animation:none}}
+  .image-load-bar{position:relative;flex:0 0 6px;height:24px;overflow:hidden;
+    border-radius:3px;background:var(--line)}
+  .image-load-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:linear-gradient(180deg,#2f6df6,#8b5cf6);
+    transform:translateY(calc(100% - var(--fill,0%)));transition:transform 220ms ease-out}
+  .image-load-bar[data-state="loading"]{--fill:max(14%,var(--loaded,0%))}
+  .image-load-bar[data-state="loading"]::after{content:"";position:absolute;left:0;right:0;
+    bottom:calc(var(--fill) - 4px);height:5px;border-radius:50% 50% 0 0;
+    background:#a4c7ff;opacity:.8;animation:image-load-ripple 850ms ease-in-out infinite alternate}
+  .image-load-bar[data-state="ready"]{--fill:100%}
+  .image-load-bar[data-state="error"]{--fill:var(--loaded,0%)}
+  @keyframes image-load-ripple{from{transform:translateY(1px) skewY(-16deg)}to{transform:translateY(-1px) skewY(16deg)}}
+  @media(prefers-reduced-motion:reduce){
+    .image-load-bar::before{transition:none}
+    .image-load-bar[data-state="loading"]::after{animation:none}
+  }
 </style>
 
 <!-- Privacy-friendly analytics by Plausible -->
@@ -359,7 +361,7 @@
 
 <section id="method">
   <div class="wrap">
-    <h2>Method</h2>
+    <h2 class="with-image-status"><span id="method-image-status" class="image-load-bar" role="status" aria-label="Images awaiting load"></span>Method</h2>
     <p>A single RGBA exemplar is transformed into diverse pseudo-glyph training samples. TransFont generates RGB appearance and alpha transparency jointly. Boundary Stylization Guidance blends shape-preserving and style-deforming predictions during inference, with strength <i>δ</i> scaling their difference.</p>
     <figure>
       <img src="assets/site/overview.webp" alt="The three components of TransFont" loading="lazy">
@@ -370,7 +372,7 @@
 
 <section id="results">
   <div class="wrap">
-    <h2 class="with-image-status"><span id="materials-image-status" class="image-load-ring" role="status" aria-label="Images awaiting load"></span>Materials</h2>
+    <h2 class="with-image-status"><span id="materials-image-status" class="image-load-bar" role="status" aria-label="Images awaiting load"></span>Materials</h2>
     <p class="lead" id="material-source">Additional qualitative results of transparent glyph generation. Drag to browse the materials.</p>
     <div class="material-carousel" aria-label="Browse materials">
       <div class="material-viewport" id="material-viewport" role="region" aria-label="Material result cards" tabindex="0"></div>
@@ -397,7 +399,7 @@
       <button type="button" data-material-view="3" aria-pressed="false">Alpha</button>
       <button type="button" id="material-play" aria-pressed="false">Pause</button>
     </div>
-    <h2 class="with-image-status"><span id="bsg-image-status" class="image-load-ring" role="status" aria-label="Images awaiting load"></span>Boundary Control</h2>
+    <h2 class="with-image-status"><span id="bsg-image-status" class="image-load-bar" role="status" aria-label="Images awaiting load"></span>Boundary Control</h2>
     <p class="lead">Move the slider to compare the same eight inputs at five recorded boundary stylization strengths. Each output shows the RGBA result and its stylized mask.</p>
     <div class="bsg-demo">
       <div class="bsg-control">
@@ -477,20 +479,41 @@
 
   const visio = {"strengths":["0","0.5","0.7","1.0","2.0"],"bsg":[{"name":"龍","clean":"assets/site/visio/bsg-14.webp","reference":"assets/site/visio/bsg-58.webp","rgba":["assets/site/visio/bsg-27.webp","assets/site/visio/bsg-34.webp","assets/site/visio/bsg-54.webp","assets/site/visio/bsg-44.webp","assets/site/visio/bsg-50.webp"],"mask":["assets/site/visio/bsg-14.webp","assets/site/visio/bsg-17.webp","assets/site/visio/bsg-24.webp","assets/site/visio/bsg-19.webp","assets/site/visio/bsg-21.webp"]},{"name":"辛","clean":"assets/site/visio/bsg-71.webp","reference":"assets/site/visio/bsg-55.webp","rgba":["assets/site/visio/bsg-25.webp","assets/site/visio/bsg-8.webp","assets/site/visio/bsg-28.webp","assets/site/visio/bsg-12.webp","assets/site/visio/bsg-20.webp"],"mask":["assets/site/visio/bsg-71.webp","assets/site/visio/bsg-73.webp","assets/site/visio/bsg-70.webp","assets/site/visio/bsg-65.webp","assets/site/visio/bsg-68.webp"]},{"name":"十","clean":"assets/site/visio/bsg-33.webp","reference":"assets/site/visio/bsg-51.webp","rgba":["assets/site/visio/bsg-38.webp","assets/site/visio/bsg-42.webp","assets/site/visio/bsg-45.webp","assets/site/visio/bsg-47.webp","assets/site/visio/bsg-48.webp"],"mask":["assets/site/visio/bsg-33.webp","assets/site/visio/bsg-35.webp","assets/site/visio/bsg-37.webp","assets/site/visio/bsg-31.webp","assets/site/visio/bsg-30.webp"]},{"name":"Star","clean":"assets/site/visio/bsg-57.webp","reference":"assets/site/visio/bsg-76.webp","rgba":["assets/site/visio/bsg-72.webp","assets/site/visio/bsg-74.webp","assets/site/visio/bsg-75.webp","assets/site/visio/bsg-77.webp","assets/site/visio/bsg-69.webp"],"mask":["assets/site/visio/bsg-57.webp","assets/site/visio/bsg-61.webp","assets/site/visio/bsg-63.webp","assets/site/visio/bsg-66.webp","assets/site/visio/bsg-59.webp"]},{"name":"藏","clean":"assets/site/visio/bsg-62.webp","reference":"assets/site/visio/bsg-39.webp","rgba":["assets/site/visio/bsg-15.webp","assets/site/visio/bsg-23.webp","assets/site/visio/bsg-26.webp","assets/site/visio/bsg-29.webp","assets/site/visio/bsg-32.webp"],"mask":["assets/site/visio/bsg-62.webp","assets/site/visio/bsg-64.webp","assets/site/visio/bsg-67.webp","assets/site/visio/bsg-56.webp","assets/site/visio/bsg-60.webp"]},{"name":"Sketch","clean":"assets/site/visio/bsg-4.webp","reference":"assets/site/visio/bsg-10.webp","rgba":["assets/site/visio/bsg-43.webp","assets/site/visio/bsg-1.webp","assets/site/visio/bsg-2.webp","assets/site/visio/bsg-3.webp","assets/site/visio/bsg-41.webp"],"mask":["assets/site/visio/bsg-4.webp","assets/site/visio/bsg-6.webp","assets/site/visio/bsg-7.webp","assets/site/visio/bsg-9.webp","assets/site/visio/bsg-5.webp"]},{"name":"爆","clean":"assets/site/visio/bsg-78.webp","reference":"assets/site/visio/bsg-87.webp","rgba":["assets/site/visio/bsg-83.webp","assets/site/visio/bsg-84.webp","assets/site/visio/bsg-85.webp","assets/site/visio/bsg-86.webp","assets/site/visio/bsg-82.webp"],"mask":["assets/site/visio/bsg-78.webp","assets/site/visio/bsg-79.webp","assets/site/visio/bsg-80.webp","assets/site/visio/bsg-81.webp","assets/site/visio/bsg-88.webp"]},{"name":"Cat","clean":"assets/site/visio/bsg-11.webp","reference":"assets/site/visio/bsg-53.webp","rgba":["assets/site/visio/bsg-40.webp","assets/site/visio/bsg-36.webp","assets/site/visio/bsg-46.webp","assets/site/visio/bsg-49.webp","assets/site/visio/bsg-52.webp"],"mask":["assets/site/visio/bsg-11.webp","assets/site/visio/bsg-13.webp","assets/site/visio/bsg-16.webp","assets/site/visio/bsg-18.webp","assets/site/visio/bsg-22.webp"]}],"materials":[{"name":"Bubble","reference":"assets/site/visio/show1-48.webp","views":[["assets/site/visio/show1-6.webp","assets/site/visio/show1-8.webp","assets/site/visio/show1-11.webp","assets/site/visio/show1-13.webp"],["assets/site/visio/show1-29-card256.webp","assets/site/visio/show1-38.webp","assets/site/visio/show1-47.webp","assets/site/visio/show1-52.webp"],["assets/site/visio/show1-33.webp","assets/site/visio/show1-10.webp","assets/site/visio/show1-16.webp","assets/site/visio/show1-19.webp"],["assets/site/visio/show1-15.webp","assets/site/visio/show1-18.webp","assets/site/visio/show1-23.webp","assets/site/visio/show1-27.webp"]]},{"name":"Glass","reference":"assets/site/visio/show1-26.webp","views":[["assets/site/visio/show1-24.webp","assets/site/visio/show1-54.webp","assets/site/visio/show1-56.webp","assets/site/visio/show1-20.webp"],["assets/site/visio/show1-51-card256.webp","assets/site/visio/show1-61-card256.webp","assets/site/visio/show1-64.webp","assets/site/visio/show1-41.webp"],["assets/site/visio/show1-68.webp","assets/site/visio/show1-17.webp","assets/site/visio/show1-25.webp","assets/site/visio/show1-67.webp"],["assets/site/visio/show1-39.webp","assets/site/visio/show1-43.webp","assets/site/visio/show1-49.webp","assets/site/visio/show1-35.webp"]]},{"name":"Flame","reference":"assets/site/visio/show1-60.webp","views":[["assets/site/visio/show1-65.webp","assets/site/visio/show1-28.webp","assets/site/visio/show1-30.webp","assets/site/visio/show1-31.webp"],["assets/site/visio/show1-46-card256.webp","assets/site/visio/show1-57-card256.webp","assets/site/visio/show1-34.webp","assets/site/visio/show1-40.webp"],["assets/site/visio/show1-66.webp","assets/site/visio/show1-14.webp","assets/site/visio/show1-22.webp","assets/site/visio/show1-63.webp"],["assets/site/visio/show1-45.webp","assets/site/visio/show1-32.webp","assets/site/visio/show1-37.webp","assets/site/visio/show1-42.webp"]]},{"name":"Ice","reference":"assets/site/visio/show1-7.webp","views":[["assets/site/visio/show1-59.webp","assets/site/visio/show1-55.webp","assets/site/visio/show1-2.webp","assets/site/visio/show1-53.webp"],["assets/site/visio/show1-12.webp","assets/site/visio/show1-4.webp","assets/site/visio/show1-21.webp","assets/site/visio/show1-36.webp"],["assets/site/visio/show1-58.webp","assets/site/visio/show1-50.webp","assets/site/visio/show1-62.webp","assets/site/visio/show1-44.webp"],["assets/site/visio/show1-3.webp","assets/site/visio/show1-1.webp","assets/site/visio/show1-5.webp","assets/site/visio/show1-9.webp"]]},{"name":"Smoke","reference":"assets/site/visio/show2-19.webp","views":[["assets/site/visio/show2-23.webp","assets/site/visio/show2-24.webp","assets/site/visio/show2-29.webp","assets/site/visio/show2-30.webp"],["assets/site/visio/show2-14-card256.webp","assets/site/visio/show2-27.webp","assets/site/visio/show2-35.webp","assets/site/visio/show2-31-card256.webp"],["assets/site/visio/show2-49.webp","assets/site/visio/show2-52.webp","assets/site/visio/show2-54.webp","assets/site/visio/show2-44.webp"],["assets/site/visio/show2-57.webp","assets/site/visio/show2-2.webp","assets/site/visio/show2-3.webp","assets/site/visio/show2-56.webp"]]},{"name":"Tape","reference":"assets/site/visio/show2-47.webp","views":[["assets/site/visio/show2-6.webp","assets/site/visio/show2-8.webp","assets/site/visio/show2-11.webp","assets/site/visio/show2-17.webp"],["assets/site/visio/show2-26.webp","assets/site/visio/show2-37.webp","assets/site/visio/show2-42.webp","assets/site/visio/show2-16.webp"],["assets/site/visio/show2-25.webp","assets/site/visio/show2-38.webp","assets/site/visio/show2-18.webp","assets/site/visio/show2-20.webp"],["assets/site/visio/show2-28.webp","assets/site/visio/show2-32.webp","assets/site/visio/show2-36.webp","assets/site/visio/show2-21.webp"]]},{"name":"Water","reference":"assets/site/visio/show2-63.webp","views":[["assets/site/visio/show2-65.webp","assets/site/visio/show2-60.webp","assets/site/visio/show2-61.webp","assets/site/visio/show2-66.webp"],["assets/site/visio/show2-55.webp","assets/site/visio/show2-70.webp","assets/site/visio/show2-39-card256.webp","assets/site/visio/show2-59.webp"],["assets/site/visio/show2-40.webp","assets/site/visio/show2-58.webp","assets/site/visio/show2-10.webp","assets/site/visio/show2-50.webp"],["assets/site/visio/show2-22.webp","assets/site/visio/show2-4.webp","assets/site/visio/show2-15.webp","assets/site/visio/show2-33.webp"]]},{"name":"Flame shapes","kind":"non-glyph","sampleNames":["Flame shape 1","Flame shape 2","Flame shape 3"],"views":[["assets/site/non-glyph/01-mask.webp","assets/site/non-glyph/04-mask.webp","assets/site/non-glyph/07-mask.webp"],["assets/site/non-glyph/01-rgba.webp","assets/site/non-glyph/04-rgba.webp","assets/site/non-glyph/07-rgba.webp"],["assets/site/non-glyph/01-rgb.webp","assets/site/non-glyph/04-rgb.webp","assets/site/non-glyph/07-rgb.webp"],["assets/site/non-glyph/01-alpha.webp","assets/site/non-glyph/04-alpha.webp","assets/site/non-glyph/07-alpha.webp"]]},{"name":"Ice shapes","kind":"non-glyph","sampleNames":["Ice shape 1","Ice shape 2","Ice shape 3"],"views":[["assets/site/non-glyph/02-mask.webp","assets/site/non-glyph/05-mask.webp","assets/site/non-glyph/08-mask.webp"],["assets/site/non-glyph/02-rgba.webp","assets/site/non-glyph/05-rgba.webp","assets/site/non-glyph/08-rgba.webp"],["assets/site/non-glyph/02-rgb.webp","assets/site/non-glyph/05-rgb.webp","assets/site/non-glyph/08-rgb.webp"],["assets/site/non-glyph/02-alpha.webp","assets/site/non-glyph/05-alpha.webp","assets/site/non-glyph/08-alpha.webp"]]},{"name":"Ribbon shapes","kind":"non-glyph","sampleNames":["Ribbon shape 1","Ribbon shape 2","Ribbon shape 3"],"views":[["assets/site/non-glyph/03-mask.webp","assets/site/non-glyph/06-mask.webp","assets/site/non-glyph/09-mask.webp"],["assets/site/non-glyph/03-rgba.webp","assets/site/non-glyph/06-rgba.webp","assets/site/non-glyph/09-rgba.webp"],["assets/site/non-glyph/03-rgb.webp","assets/site/non-glyph/06-rgb.webp","assets/site/non-glyph/09-rgb.webp"],["assets/site/non-glyph/03-alpha.webp","assets/site/non-glyph/06-alpha.webp","assets/site/non-glyph/09-alpha.webp"]]}]};
   const viewButtons = [...document.querySelectorAll('[data-material-view]')];
-  function setImageStatus(ring, state, message) {
-    ring.dataset.state = state;
-    ring.setAttribute('aria-label', message);
-    ring.title = message;
+  function setImageStatus(bar, state, message) {
+    bar.dataset.state = state;
+    bar.setAttribute('aria-label', message);
+    bar.title = message;
   }
 
-  function watchInitialImages(ring, images) {
+  function watchInitialImages(bar, images) {
     let loaded = 0;
-    setImageStatus(ring, 'loading', 'Loading images');
-    ring.style.setProperty('--loaded', '0%');
+    setImageStatus(bar, 'loading', 'Loading images');
+    bar.style.setProperty('--loaded', '0%');
     return Promise.allSettled(images.map(async image => {
       await image.decode();
-      ring.style.setProperty('--loaded', (++loaded / images.length * 100) + '%');
+      bar.style.setProperty('--loaded', (++loaded / images.length * 100) + '%');
     }));
+  }
+
+  function finishInitialImages(bar, results) {
+    const ready = results.every(result => result.status === 'fulfilled');
+    setImageStatus(bar, ready ? 'ready' : 'error', ready ? 'Images loaded' : 'Some images could not load');
+  }
+
+  const methodImage = document.querySelector('#method figure img');
+  const methodBar = document.getElementById('method-image-status');
+  function watchMethodImage() {
+    watchInitialImages(methodBar, [methodImage]).then(results => finishInitialImages(methodBar, results));
+  }
+  if (methodImage.complete || !('IntersectionObserver' in window)) {
+    watchMethodImage();
+  } else {
+    const methodObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      methodObserver.disconnect();
+      watchMethodImage();
+    }, {rootMargin: '250px 0px'});
+    methodObserver.observe(methodImage);
   }
 
   let materialView = 1;
@@ -719,16 +742,16 @@
   async function changeBsg(step, animate = true) {
     const request = ++bsgRequest;
     const entry = loadBsgStep(step, 'high');
-    const ring = document.getElementById('bsg-image-status');
-    if (ring.dataset.state !== 'ready') {
-      watchInitialImages(ring, entry.images);
+    const bar = document.getElementById('bsg-image-status');
+    if (bar.dataset.state !== 'ready') {
+      watchInitialImages(bar, entry.images);
     }
     if (!entry.ready) {
       bsgGrid.setAttribute('aria-busy', 'true');
       try { await entry.decoded; } catch {
         if (request === bsgRequest) {
           bsgGrid.removeAttribute('aria-busy');
-          if (ring.dataset.state !== 'ready') setImageStatus(ring, 'error', 'Some images could not load');
+          if (bar.dataset.state !== 'ready') setImageStatus(bar, 'error', 'Some images could not load');
           bsgSelection = visio.strengths.indexOf(bsgGrid.dataset.strength);
           setFader(bsgSelection);
         }
@@ -737,7 +760,7 @@
     }
     if (request !== bsgRequest) return;
     showBsgFrames(entry.frames, step, animate);
-    setImageStatus(ring, 'ready', 'Images loaded');
+    setImageStatus(bar, 'ready', 'Images loaded');
     bsgGrid.removeAttribute('aria-busy');
     clearTimeout(bsgPreloadTimer);
     bsgPreloadTimer = setTimeout(async () => {
@@ -806,15 +829,9 @@
     if (materialsStarted) return;
     materialsStarted = true;
     renderCards();
-    const ring = document.getElementById('materials-image-status');
+    const bar = document.getElementById('materials-image-status');
     const images = [...nearbyCards].flatMap(i => [...cards.get(i).querySelectorAll('img[src]')]);
-    watchInitialImages(ring, images).then(results => {
-      if (results.every(result => result.status === 'fulfilled')) {
-        setImageStatus(ring, 'ready', 'Images loaded');
-      } else {
-        setImageStatus(ring, 'error', 'Some images could not load');
-      }
-    });
+    watchInitialImages(bar, images).then(results => finishInitialImages(bar, results));
   }
 
   if ('IntersectionObserver' in window) {
